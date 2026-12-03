@@ -1,0 +1,6 @@
+{
+  "name": "Check Respawn",
+  "description": "A dark, neon-accented gaming news, blog, and review website with automated editorial pipelines, reviews, guides, and author roster.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
