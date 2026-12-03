@@ -1,0 +1,9 @@
+name = "checkrespawn"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-03"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "checkrespawn-production"
+database_id = "a30a7110-c7fc-464f-93b2-6c2c549c231b"
+migrations_dir = "migrations"
