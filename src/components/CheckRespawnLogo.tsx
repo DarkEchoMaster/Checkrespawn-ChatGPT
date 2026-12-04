@@ -4,12 +4,14 @@ interface LogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showSubtitle?: boolean;
   className?: string;
+  mobileMonogram?: boolean;
 }
 
 export const CheckRespawnLogo: React.FC<LogoProps> = ({
   size = 'md',
   showSubtitle = true,
   className = '',
+  mobileMonogram = false,
 }) => {
   const iconSizes = {
     sm: 32,
@@ -105,7 +107,12 @@ export const CheckRespawnLogo: React.FC<LogoProps> = ({
       </div>
 
       {/* Brand Typography */}
-      <div className="flex flex-col leading-none">
+      {mobileMonogram && (
+        <span className="hidden max-sm:inline font-['Chakra_Petch'] text-lg font-black tracking-wider text-slate-900 dark:text-white">
+          CR
+        </span>
+      )}
+      <div className={`flex flex-col leading-none ${mobileMonogram ? 'max-sm:hidden' : ''}`}>
         <div className="flex flex-col tracking-tight">
           <span
             className={`font-['Chakra_Petch'] font-black uppercase tracking-wider text-slate-900 dark:text-white dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] ${textSizes[size]}`}
