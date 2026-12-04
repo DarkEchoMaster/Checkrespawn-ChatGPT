@@ -12,7 +12,6 @@ import { AboutView } from './components/AboutView.js';
 import { EditorialDashboard } from './components/EditorialDashboard.js';
 import { SearchModal } from './components/SearchModal.js';
 import { SubscribeModal } from './components/SubscribeModal.js';
-import { RssModal } from './components/RssModal.js';
 import { Footer } from './components/Footer.js';
 import { AdminLoginModal } from './components/AdminLoginModal.js';
 import { useAdminAuth } from './context/AdminAuthContext.js';
@@ -81,7 +80,6 @@ export function App() {
   // Modals
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState<boolean>(false);
-  const [isRssOpen, setIsRssOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -362,7 +360,6 @@ export function App() {
         onSelectSection={handleSelectSection}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenSubscribe={() => setIsSubscribeOpen(true)}
-        onOpenRss={() => setIsRssOpen(true)}
       />
 
       {/* Trending Bar */}
@@ -536,7 +533,6 @@ export function App() {
       {/* Persistent Footer */}
       <Footer
         onNavigateSection={handleSelectSection}
-        onOpenRss={() => setIsRssOpen(true)}
         onOpenSubscribe={() => setIsSubscribeOpen(true)}
         authorsCount={authors.length || 40}
       />
