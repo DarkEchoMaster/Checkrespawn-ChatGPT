@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckRespawnLogo } from './CheckRespawnLogo.js';
-import { Search, Rss, Sun, Moon, Menu, X } from 'lucide-react';
+import { Search, Sun, Moon, Menu, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext.js';
 
 interface HeaderProps {
@@ -8,7 +8,6 @@ interface HeaderProps {
   onSelectSection: (section: string) => void;
   onOpenSearch: () => void;
   onOpenSubscribe: () => void;
-  onOpenRss: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -16,7 +15,6 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectSection,
   onOpenSearch,
   onOpenSubscribe,
-  onOpenRss,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -45,19 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 ml-auto shrink-0">
-            {/* Social / RSS Icons */}
-            <div className="flex items-center gap-1 sm:gap-2">
-              <button
-                onClick={onOpenRss}
-                title="RSS Feed"
-                aria-label="Open RSS Feed"
-                className="p-1.5 hover:text-sky-600 hover:bg-slate-100 dark:hover:text-[#00E5FF] dark:hover:bg-[#141C28] rounded transition-colors"
-              >
-                <Rss className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+          <div className="flex items-center gap-2 sm:gap-3 ml-auto shrink-0" />
         </div>
       </div>
 
