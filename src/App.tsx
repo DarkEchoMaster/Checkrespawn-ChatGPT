@@ -505,7 +505,6 @@ export function App() {
                 <RightRail
                   popularArticles={popularArticles}
                   onSelectArticle={handleSelectArticle}
-                  onOpenRss={() => setIsRssOpen(true)}
                   onOpenSubscribe={() => setIsSubscribeOpen(true)}
                 />
               </div>
