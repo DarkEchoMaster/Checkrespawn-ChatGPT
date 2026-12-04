@@ -598,51 +598,6 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
         {renderBody(article.bodyMarkdown)}
       </div>
 
-      {/* Social Media Sharing Widget */}
-      <div className="p-5 rounded-2xl bg-white dark:bg-[#090D16] border border-slate-200 dark:border-[#162234] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm dark:shadow-none">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-['Chakra_Petch'] font-bold text-emerald-700 dark:text-[#00FF9D] uppercase tracking-wider">
-            <Share2 className="w-4 h-4" />
-            <span>SHARE THIS DISPATCH</span>
-          </div>
-          <p className="text-xs text-slate-600 dark:text-[#7D90A6]">
-            Spread independent gaming coverage across your network.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {socialShareLinks.map((platform) => (
-            <a
-              key={platform.name}
-              href={platform.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 dark:bg-[#0E1522] dark:border-[#1B2739] text-xs font-['Chakra_Petch'] font-bold dark:text-[#B3C3D6] transition-all ${platform.hoverClasses}`}
-            >
-              {platform.icon}
-              <span>{platform.name}</span>
-            </a>
-          ))}
-
-          <button
-            onClick={handleShare}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-emerald-400 text-slate-700 hover:text-emerald-700 dark:bg-[#0E1522] dark:hover:bg-[#152033] dark:border-[#1B2739] dark:hover:border-[#00FF9D]/40 text-xs font-['Chakra_Petch'] font-bold dark:text-[#B3C3D6] dark:hover:text-[#00FF9D] transition-all"
-          >
-            {copiedLink ? (
-              <>
-                <Check className="w-4 h-4 text-emerald-600 dark:text-[#00FF9D]" />
-                <span className="text-emerald-700 dark:text-[#00FF9D]">Copied</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-4 h-4" />
-                <span>Copy Link</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
       {/* Tags Chips */}
       {currentTags.length > 0 && (
         <div className="pt-6 border-t border-slate-200 dark:border-[#162232] space-y-2">
