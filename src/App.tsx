@@ -525,11 +525,6 @@ export function App() {
         onClose={() => setIsSubscribeOpen(false)}
       />
 
-      <RssModal
-        isOpen={isRssOpen}
-        onClose={() => setIsRssOpen(false)}
-      />
-
       {/* Persistent Footer */}
       <Footer
         onNavigateSection={handleSelectSection}
