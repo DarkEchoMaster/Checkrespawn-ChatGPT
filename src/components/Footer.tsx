@@ -1,17 +1,15 @@
 import React from 'react';
 import { CheckRespawnLogo } from './CheckRespawnLogo.js';
-import { Rss, ShieldCheck, ExternalLink } from 'lucide-react';
+import { ShieldCheck, ExternalLink } from 'lucide-react';
 
 interface FooterProps {
   onNavigateSection: (section: string) => void;
-  onOpenRss: () => void;
   onOpenSubscribe: () => void;
   authorsCount?: number;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onNavigateSection,
-  onOpenRss,
   onOpenSubscribe,
   authorsCount = 40,
 }) => {
@@ -102,21 +100,12 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Col 4: Feeds & Synergies */}
+          {/* Col 4: Site Resources */}
           <div className="space-y-3">
             <h4 className="text-xs font-['Chakra_Petch'] font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              FEEDS &amp; ARCHIVES
+              SITE RESOURCES
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <button
-                  onClick={onOpenRss}
-                  className="inline-flex items-center gap-1.5 hover:text-amber-600 dark:hover:text-[#FFA500] transition-colors"
-                >
-                  <Rss className="w-3.5 h-3.5 text-amber-600 dark:text-[#FFA500]" />
-                  <span>RSS 2.0 Feed</span>
-                </button>
-              </li>
               <li>
                 <a
                   href="/sitemap.xml"
