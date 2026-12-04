@@ -108,8 +108,8 @@ export const CheckRespawnLogo: React.FC<LogoProps> = ({
 
       {/* Brand Typography */}
       {mobileMonogram && (
-        <span className="hidden max-sm:inline font-['Chakra_Petch'] text-lg font-black tracking-wider text-slate-900 dark:text-white">
-          CR
+        <span className="hidden max-sm:inline font-['Chakra_Petch'] text-[11px] font-black tracking-tight text-slate-900 dark:text-white">
+          CHECKRESPAWN
         </span>
       )}
       <div className={`flex flex-col leading-none ${mobileMonogram ? 'max-sm:hidden' : ''}`}>
