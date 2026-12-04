@@ -170,45 +170,6 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
   }, [candidatePool, article.category, currentTags, activeRecTag]);
 
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-  const encodedUrl = encodeURIComponent(shareUrl);
-  const encodedTitle = encodeURIComponent(article.headline);
-
-  const socialShareLinks = [
-    {
-      name: 'Twitter',
-      href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
-      hoverClasses:
-        'hover:border-[#1DA1F2]/60 hover:text-[#1DA1F2] hover:bg-[#1DA1F2]/10 dark:hover:border-[#1DA1F2]/50 dark:hover:text-[#1DA1F2] dark:hover:bg-[#1DA1F2]/10',
-      icon: (
-        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z" />
-        </svg>
-      ),
-    },
-    {
-      name: 'Reddit',
-      href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`,
-      hoverClasses:
-        'hover:border-[#FF4500]/60 hover:text-[#FF4500] hover:bg-[#FF4500]/10 dark:hover:border-[#FF4500]/50 dark:hover:text-[#FF4500] dark:hover:bg-[#FF4500]/10',
-      icon: (
-        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z" />
-        </svg>
-      ),
-    },
-    {
-      name: 'LinkedIn',
-      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-      hoverClasses:
-        'hover:border-[#0A66C2]/60 hover:text-[#0A66C2] hover:bg-[#0A66C2]/10 dark:hover:border-[#0A66C2]/50 dark:hover:text-[#0A66C2] dark:hover:bg-[#0A66C2]/10',
-      icon: (
-        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-        </svg>
-      ),
-    },
-  ];
-
   const handleShare = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl);
@@ -454,19 +415,6 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
         </button>
 
         <div className="flex items-center gap-2">
-          {socialShareLinks.map((platform) => (
-            <a
-              key={platform.name}
-              href={platform.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Share on ${platform.name}`}
-              title={`Share on ${platform.name}`}
-              className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 dark:bg-[#111724] dark:border-[#1D283A] dark:text-[#9AB0C7] transition-all shadow-sm dark:shadow-none ${platform.hoverClasses}`}
-            >
-              {platform.icon}
-            </a>
-          ))}
           <button
             onClick={handleShare}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-['Chakra_Petch'] font-semibold text-slate-700 hover:text-sky-700 dark:bg-[#111724] dark:hover:bg-[#182234] dark:border-[#1D283A] dark:text-[#9AB0C7] dark:hover:text-[#00E5FF] transition-all shadow-sm dark:shadow-none"
