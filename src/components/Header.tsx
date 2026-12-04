@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="Check Respawn home"
           className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
-          <CheckRespawnLogo size="sm" showSubtitle={false} />
+          <CheckRespawnLogo size="sm" showSubtitle={false} mobileMonogram />
         </button>
 
         {/* Desktop Primary Navigation */}
