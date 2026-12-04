@@ -98,6 +98,11 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Reset the viewport whenever the active page changes, including browser back/forward navigation.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [onAdminRoute, currentSection, selectedArticle]);
+
   // Fetch articles and authors from server
   const loadData = async () => {
     try {
