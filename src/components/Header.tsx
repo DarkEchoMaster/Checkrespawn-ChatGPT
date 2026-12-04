@@ -50,14 +50,14 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Main Header Container */}
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2 lg:gap-4 min-w-0">
         {/* Logo */}
-        <div onClick={() => onSelectSection('Home')} className="shrink-0">
-          <div className="sm:hidden">
-            <CheckRespawnLogo size="sm" />
-          </div>
-          <div className="hidden sm:block">
-            <CheckRespawnLogo size="md" />
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => onSelectSection('Home')}
+          aria-label="Check Respawn home"
+          className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <CheckRespawnLogo size="sm" showSubtitle={false} />
+        </button>
 
         {/* Desktop Primary Navigation */}
         <nav className="hidden xl:flex items-center justify-center gap-0.5 2xl:gap-1 min-w-0">
