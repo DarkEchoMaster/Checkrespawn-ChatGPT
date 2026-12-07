@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, Gamepad2, Loader2, Send, Steam } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Gamepad2, Loader2, Send, Link2 } from 'lucide-react';
 
 interface Props { onBack: () => void; }
 
@@ -61,7 +61,7 @@ export const GameSubmissionPage: React.FC<Props> = ({ onBack }) => {
                 <label className="block">
                   <span className={label}>Steam store link</span>
                   <span className="relative block">
-                    <Steam className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-[#8194AA]" />
+                    <Link2 className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-[#8194AA]" />
                     <input required type="url" inputMode="url" autoComplete="url" maxLength={300} value={steamLink} onChange={event => setSteamLink(event.target.value)} placeholder="https://store.steampowered.com/app/..." className={field + ' pl-11'} />
                   </span>
                   <span className="mt-2 block text-xs text-slate-500 dark:text-[#71839A]">Paste the public Steam store page for your game.</span>
