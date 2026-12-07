@@ -18,12 +18,7 @@ import {
   MessageSquare,
   User,
 } from 'lucide-react';
-import {
-  getFallbackCoverImage,
-  handleCoverImageError,
-  getAvatarSrc,
-  handleAvatarImageError,
-} from '../utils/imageFallback.js';
+import { getAvatarSrc, handleAvatarImageError } from '../utils/imageFallback.js';
 import { getArticleImageAlt } from '../utils/seo.js';
 
 interface ArticleDetailProps {
@@ -491,11 +486,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
 
       {/* Hero Cover Image */}
       <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-[#1C2738] bg-slate-100 dark:bg-[#0A0D15] shadow-lg dark:shadow-xl">
-        <img
-          src={article.coverImage || getFallbackCoverImage(article.category)}
-          alt={getArticleImageAlt(article)}
-          referrerPolicy="no-referrer"
-          onError={(e) => handleCoverImageError(e, article.category)}
+        <ArticleArtwork article={article} className="w-full h-full" /> handleCoverImageError(e, article.category)}
           className="w-full h-auto max-h-[460px] object-cover"
         />
         {article.coverImageCaption && (
@@ -802,11 +793,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                 >
                   <div className="space-y-2.5">
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-slate-100 dark:bg-[#141C29]">
-                      <img
-                        src={rec.coverImage || getFallbackCoverImage(rec.category)}
-                        alt={getArticleImageAlt(rec)}
-                        referrerPolicy="no-referrer"
-                        onError={(e) => handleCoverImageError(e, rec.category)}
+                      <ArticleArtwork article={rec} className="w-full h-full" /> handleCoverImageError(e, rec.category)}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       {rec.review && (
