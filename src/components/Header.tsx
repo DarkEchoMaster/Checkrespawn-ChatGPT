@@ -8,6 +8,7 @@ interface HeaderProps {
   onSelectSection: (section: string) => void;
   onOpenSearch: () => void;
   onOpenSubscribe: () => void;
+  onOpenSubmitGame: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -15,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectSection,
   onOpenSearch,
   onOpenSubscribe,
+  onOpenSubmitGame,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -38,9 +40,13 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="border-b border-slate-200/80 dark:border-[#141B26]">
         <div className="max-w-7xl mx-auto px-4 lg:px-8 py-1.5 flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-[#8A99AD] min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] font-['Chakra_Petch'] font-semibold tracking-wider uppercase text-slate-500 dark:text-[#6E7F93] truncate">
-              INDEPENDENT GAMING JOURNALISM
-            </span>
+            <button
+              type="button"
+              onClick={onOpenSubmitGame}
+              className="inline-flex items-center rounded-md border border-slate-300 bg-slate-200 px-2.5 py-1.5 text-[10px] sm:text-[11px] font-['Chakra_Petch'] font-extrabold tracking-wider uppercase text-slate-700 transition-colors hover:bg-slate-300 hover:text-slate-950 dark:border-[#53677F] dark:bg-[#34465B] dark:text-[#E2EAF3] dark:hover:bg-[#435A73]"
+            >
+              INDIE GAME SUBMISSION
+            </button>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 ml-auto shrink-0" />
