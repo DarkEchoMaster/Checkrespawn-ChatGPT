@@ -19,8 +19,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ article, onSelectArticle
       {/* Background Image Layer with Adaptive Vignettes */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-slate-100 dark:bg-[#0A0E17]">
         <ArticleArtwork article={article} className="w-full h-full" />
-          className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
-        />
 
         {/* Multi-tier gradient overlay tailored for light and dark contrast */}
         <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/60 to-transparent dark:from-[#060910] dark:via-[#060910]/70 dark:to-transparent transition-colors duration-300" />
