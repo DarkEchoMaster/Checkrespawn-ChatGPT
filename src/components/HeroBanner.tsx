@@ -18,7 +18,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ article, onSelectArticle
     >
       {/* Background Image Layer with Adaptive Vignettes */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-slate-100 dark:bg-[#0A0E17]">
-        <ArticleArtwork article={article} className="w-full h-full" /> handleCoverImageError(e, article.category)}
+        <ArticleArtwork article={article} className="w-full h-full" />
           className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
         />
 
