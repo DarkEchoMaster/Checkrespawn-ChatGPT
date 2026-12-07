@@ -33,10 +33,15 @@ export const AuthorsView: React.FC<AuthorsViewProps> = ({ authors, articles, onS
     return matchSearch && matchSpec;
   });
 
-  // Get articles authored by the activeAuthor
-  const authorArticles = activeAuthor
-    ? articles.filter((a) => a.authorId === activeAuthor.id || a.authorName === activeAuthor.name)
-    : [];
+  // Match by stable author ID when available; use the name only for legacy articles without an authorId.
+  const getAuthorArticles = (author: Author) =>
+    articles.filter((article) =>
+      article.authorId
+        ? article.authorId === author.id
+        : article.authorName === author.name
+    );
+
+  const authorArticles = activeAuthor ? getAuthorArticles(activeAuthor) : [];
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 space-y-8 animate-in fade-in duration-300">
@@ -158,7 +163,7 @@ export const AuthorsView: React.FC<AuthorsViewProps> = ({ authors, articles, onS
               <div className="pt-3 border-t border-slate-100 dark:border-[#151E2D] flex items-center justify-between text-[11px] text-slate-500 dark:text-[#63768B]">
                 <div className="flex items-center gap-1.5">
                   <Gamepad2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00FF9D]" />
-                  <span>{author.totalArticles || 12} stories</span>
+                  <span>{getAuthorArticles(author).length} {getAuthorArticles(author).length === 1 ? 'story' : 'stories'}</span>
                 </div>
                 {author.permissions.canPublishReviews && (
                   <span className="text-emerald-700 dark:text-[#00FF9D] font-bold text-[10px]">VERIFIED REVIEWER</span>
