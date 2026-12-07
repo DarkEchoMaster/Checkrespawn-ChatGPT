@@ -80,15 +80,19 @@ async function handler(request:Request,env:Env){
  if(path==="/api/admin/logout"&&method==="POST")return json({success:true});
  if(path==="/api/game-submissions"&&method==="POST"){
   let b:any={};try{b=await request.json()}catch{return json({error:"Invalid submission data."},400)}
-  const clean=(v:unknown,max:number)=>typeof v==="string"?v.trim().slice(0,max):"";
-  const gameTitle=clean(b.gameTitle,120),developer=clean(b.developer,120),platform=clean(b.platform,80),genre=clean(b.genre,80),description=clean(b.description,3000);
-  const releaseDate=clean(b.releaseDate,40),website=clean(b.website,300),trailerUrl=clean(b.trailerUrl,300),contactEmail=clean(b.contactEmail,254);
-  if(!gameTitle||!developer||!platform||!genre||description.length<40)return json({error:"Complete all required fields and provide at least 40 characters about the game."},400);
-  if((website&&!/^https:\/\//i.test(website))||(trailerUrl&&!/^https:\/\//i.test(trailerUrl)))return json({error:"Website and trailer links must begin with https://."},400);
-  if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))return json({error:"Enter a valid contact email."},400);
+  const steamLink=typeof b.steamLink==="string"?b.steamLink.trim().slice(0,300):"";
+  const contactEmail=typeof b.contactEmail==="string"?b.contactEmail.trim().slice(0,254):"";
+  let steamUrl:URL;
+  try{steamUrl=new URL(steamLink)}catch{return json({error:"Enter a valid Steam store link."},400)}
+  const appMatch=steamUrl.hostname.toLowerCase()==="store.steampowered.com"&&steamUrl.protocol==="https:"?steamUrl.pathname.match(/^\/app\/(\d+)(?:\/([^/]+))?\/?$/):null;
+  if(!appMatch)return json({error:"Use a Steam store link in the format https://store.steampowered.com/app/123456/."},400);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))return json({error:"Enter a valid contact email address."},400);
+  const appId=appMatch[1],slug=(appMatch[2]||"").replace(/[-_]+/g," ").trim();
+  const gameTitle=slug?slug.replace(/\b\w/g,c=>c.toUpperCase()):"Steam App "+appId;
+  const description="Steam store submission: "+steamUrl.toString();
   const id="game-sub-"+Date.now()+"-"+randomHex(4),createdAt=new Date().toISOString();
-  await env.DB.prepare("INSERT INTO app_game_submissions(id,game_title,developer,platform,genre,release_date,website,trailer_url,contact_email,description,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,'pending',?)").bind(id,gameTitle,developer,platform,genre,releaseDate||null,website||null,trailerUrl||null,contactEmail||null,description,createdAt).run();
-  await addLog(env.DB,"info","New game submission received: "+gameTitle,"Developer: "+developer+"; ID: "+id);
+  await env.DB.prepare("INSERT INTO app_game_submissions(id,game_title,developer,platform,genre,release_date,website,trailer_url,contact_email,description,status,created_at) VALUES(?,?,?,'Steam','Unspecified',NULL,?,NULL,?,?,'pending',?)").bind(id,gameTitle,"Steam submission",steamUrl.toString(),contactEmail,description,createdAt).run();
+  await addLog(env.DB,"info","New Steam game submission received: "+gameTitle,"Contact: "+contactEmail+"; Steam App ID: "+appId+"; Submission ID: "+id);
   return json({success:true,submission:{id,status:"pending",createdAt}},201);
  }
  if(path==="/api/articles"&&method==="GET"){const q=url.searchParams;let list=await allArticles(env.DB);const category=q.get("category"),status=q.get("status"),authorId=q.get("authorId"),search=q.get("search");if(category)list=list.filter(a=>a.category===category);list=list.filter(a=>admin?( !status||a.status===status):a.status==="published");if(authorId)list=list.filter(a=>a.authorId===authorId);if(search)list=list.filter(a=>articleMatches(a,search));if(q.has("featured"))list=list.filter(a=>!!a.featured===(q.get("featured")==="true"));if(q.has("trending"))list=list.filter(a=>!!a.trending===(q.get("trending")==="true"));list.sort((a,b)=>new Date(b.publishedAt).getTime()-new Date(a.publishedAt).getTime());const total=list.length;const offset=Math.max(0,Number(q.get("offset")||0));const limit=Math.min(200,Math.max(1,Number(q.get("limit")||50)));return json({articles:list.slice(offset,offset+limit),total,limit,offset})}
