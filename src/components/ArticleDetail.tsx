@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { ArticleArtwork } from './ArticleArtwork.js';
 import { Article } from '../types.js';
 import {
   ArrowLeft,
