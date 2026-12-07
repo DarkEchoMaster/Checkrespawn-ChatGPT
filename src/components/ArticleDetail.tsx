@@ -486,7 +486,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
 
       {/* Hero Cover Image */}
       <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-[#1C2738] bg-slate-100 dark:bg-[#0A0D15] shadow-lg dark:shadow-xl">
-        <ArticleArtwork article={article} className="w-full aspect-video max-h-[460px]" /> handleCoverImageError(e, article.category)}
+        <ArticleArtwork article={article} className="w-full aspect-video max-h-[460px]" />
           className="w-full h-auto max-h-[460px] object-cover"
         />
         {article.coverImageCaption && (
@@ -793,7 +793,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                 >
                   <div className="space-y-2.5">
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-slate-100 dark:bg-[#141C29]">
-                      <ArticleArtwork article={rec} className="w-full h-full" /> handleCoverImageError(e, rec.category)}
+                      <ArticleArtwork article={rec} className="w-full h-full" />
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       {rec.review && (
