@@ -410,6 +410,25 @@ export function App() {
         onOpenRss={() => setIsRssOpen(true)}
       />
 
+      {/* Small submit CTA sits above the page content, not in the navigation. */}
+      <div className="border-b border-slate-200/80 bg-slate-100/90 dark:border-[#1A2737] dark:bg-[#101824]">
+        <div className="mx-auto flex max-w-7xl items-center justify-end px-4 py-1.5 lg:px-8">
+          <button
+            type="button"
+            onClick={() => {
+              window.history.pushState({}, '', '/submit-game');
+              setOnSubmitGameRoute(true);
+              setSelectedArticle(null);
+              setPendingArticleSlug(null);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-400/60 bg-slate-300 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-700 transition-colors hover:bg-slate-400 hover:text-slate-950 dark:border-[#53677F] dark:bg-[#34465B] dark:text-[#E2EAF3] dark:hover:bg-[#435A73]"
+          >
+            Submit Your Game
+          </button>
+        </div>
+      </div>
+
       {/* Trending Bar */}
       <TrendingBar onTagClick={handleTagClick} selectedTag={selectedTag} />
 
