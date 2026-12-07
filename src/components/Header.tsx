@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckRespawnLogo } from './CheckRespawnLogo.js';
-import { Search, Rss, Sun, Moon, Menu, X, Gamepad2 } from 'lucide-react';
+import { Search, Rss, Sun, Moon, Menu, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext.js';
 
 interface HeaderProps {
@@ -9,7 +9,6 @@ interface HeaderProps {
   onOpenSearch: () => void;
   onOpenSubscribe: () => void;
   onOpenRss: () => void;
-  onSubmitGame: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -18,7 +17,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSearch,
   onOpenSubscribe,
   onOpenRss,
-  onSubmitGame,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -161,12 +159,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Search className="w-4 h-4" />
             <span className="hidden 2xl:inline text-xs font-['Chakra_Petch'] text-slate-500 dark:text-[#637287]">SEARCH...</span>
-          </button>
-
-          {/* Submit a Game */}
-          <button onClick={onSubmitGame} className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:border-[#00FF9D]/40 dark:bg-[#00FF9D]/10 dark:hover:bg-[#00FF9D]/20 dark:text-[#00FF9D] font-['Chakra_Petch'] font-extrabold text-[10px] sm:text-xs tracking-wide whitespace-nowrap transition-colors"><Gamepad2 className="w-4 h-4" /><span className="hidden sm:inline">SUBMIT A GAME</span><span className="sm:hidden">SUBMIT</span></button>
-
-          {/* Subscribe Button */}
+          </button>{/* Subscribe Button */}
           <button
             onClick={onOpenSubscribe}
             className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white dark:from-[#00E5FF] dark:to-[#00FF9D] dark:hover:from-[#33EAFF] dark:hover:to-[#2BFFA8] dark:text-[#060A10] font-['Chakra_Petch'] font-extrabold text-[11px] sm:text-xs tracking-wider rounded shadow-sm dark:shadow-[0_0_15px_rgba(0,229,255,0.3)] dark:hover:shadow-[0_0_20px_rgba(0,255,157,0.5)] transition-all uppercase whitespace-nowrap shrink-0"
@@ -187,9 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile drawer */}
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-white dark:bg-[#0A0E16] border-t border-slate-200 dark:border-[#1C2636] px-4 py-4">
-          <button onClick={() => { onSubmitGame(); setMobileMenuOpen(false); }} className="w-full mb-3 inline-flex items-center justify-center gap-2 px-3 py-3 rounded-lg bg-emerald-600 text-white dark:bg-[#00FF9D] dark:text-[#05080E] text-xs font-['Chakra_Petch'] font-black tracking-wider"><Gamepad2 className="w-4 h-4" /> SUBMIT A GAME</button>
-          <div className="grid grid-cols-2 gap-2">
+        <div className="xl:hidden bg-white dark:bg-[#0A0E16] border-t border-slate-200 dark:border-[#1C2636] px-4 py-4"><div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => (
               <button
                 key={item.section}
