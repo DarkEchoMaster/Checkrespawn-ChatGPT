@@ -46,20 +46,23 @@ const SECTION_TO_PATH: Record<string, string> = {
   About: '/about',
 };
 
-function parseRoutePath(): { onAdmin: boolean; section: string; articleSlug: string | null } {
+function parseRoutePath(): { onAdmin: boolean; onSubmitGame: boolean; section: string; articleSlug: string | null } {
   if (typeof window === 'undefined') {
-    return { onAdmin: false, section: 'Home', articleSlug: null };
+    return { onAdmin: false, onSubmitGame: false, section: 'Home', articleSlug: null };
   }
   const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
   if (cleanPath === '/admin') {
-    return { onAdmin: true, section: 'Home', articleSlug: null };
+    return { onAdmin: true, onSubmitGame: false, section: 'Home', articleSlug: null };
   }
   if (cleanPath.startsWith('/article/')) {
     const slug = decodeURIComponent(cleanPath.slice('/article/'.length));
-    return { onAdmin: false, section: 'Home', articleSlug: slug || null };
+    return { onAdmin: false, onSubmitGame: false, section: 'Home', articleSlug: slug || null };
+  }
+  if (cleanPath.toLowerCase() === '/submit-game') {
+    return { onAdmin: false, onSubmitGame: true, section: 'Home', articleSlug: null };
   }
   const matchedSection = PATH_TO_SECTION[cleanPath.toLowerCase()] || 'Home';
-  return { onAdmin: false, section: matchedSection, articleSlug: null };
+  return { onAdmin: false, onSubmitGame: false, section: matchedSection, articleSlug: null };
 }
 
 function isAdminPath(): boolean {
@@ -70,6 +73,7 @@ export function App() {
   const { isAdmin, adminToken, openLoginModal, logout } = useAdminAuth();
   const [initialRoute] = useState(() => parseRoutePath());
   const [onAdminRoute, setOnAdminRoute] = useState<boolean>(initialRoute.onAdmin);
+  const [onSubmitGameRoute, setOnSubmitGameRoute] = useState<boolean>(initialRoute.onSubmitGame);
   const [currentSection, setCurrentSection] = useState<string>(initialRoute.section);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [pendingArticleSlug, setPendingArticleSlug] = useState<string | null>(initialRoute.articleSlug);
@@ -83,12 +87,12 @@ export function App() {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState<boolean>(false);
   const [isRssOpen, setIsRssOpen] = useState<boolean>(false);
-  const [isGameSubmissionOpen, setIsGameSubmissionOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const handlePopState = () => {
       const parsed = parseRoutePath();
       setOnAdminRoute(parsed.onAdmin);
+      setOnSubmitGameRoute(parsed.onSubmitGame);
       setSelectedTag(undefined);
       if (parsed.articleSlug) {
         setPendingArticleSlug(parsed.articleSlug);
@@ -176,9 +180,18 @@ export function App() {
     });
   }, [onAdminRoute, selectedArticle, currentSection, selectedTag]);
 
+  const exitSubmitGameRoute = () => {
+    window.history.pushState({}, '', '/');
+    setOnSubmitGameRoute(false);
+    setCurrentSection('Home');
+    setSelectedArticle(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const exitAdminRoute = () => {
     window.history.pushState({}, '', '/');
     setOnAdminRoute(false);
+    setOnSubmitGameRoute(false);
     setSelectedArticle(null);
     setPendingArticleSlug(null);
     setCurrentSection('Home');
@@ -190,6 +203,7 @@ export function App() {
       window.history.pushState({}, '', nextUrl);
     }
     setOnAdminRoute(false);
+    setOnSubmitGameRoute(false);
     setPendingArticleSlug(null);
     setSelectedArticle(article);
     fetch(`/api/articles/${encodeURIComponent(article.slug || article.id)}`)
@@ -215,6 +229,7 @@ export function App() {
       window.history.pushState({}, '', targetPath);
     }
     setCurrentSection(section);
+    setOnSubmitGameRoute(false);
     setPendingArticleSlug(null);
     setSelectedArticle(null);
     setSelectedTag(undefined);
@@ -256,6 +271,30 @@ export function App() {
         .catch(console.error);
     }
   };
+
+  // Standalone game submission page, separate from the navigation and editorial feed.
+  if (onSubmitGameRoute) {
+    return (
+      <div className="min-h-screen w-full bg-[#F4F7FB] text-slate-900 dark:bg-[#090C10] dark:text-[#E6EDF3] font-['Outfit'] antialiased">
+        <div className="border-b border-slate-200 bg-white dark:border-[#1A2332] dark:bg-[#080B10]">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+            <button onClick={exitSubmitGameRoute} className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-slate-600 hover:text-slate-950 dark:text-[#9AABC0] dark:hover:text-white">
+              <ArrowLeft className="h-4 w-4" /> BACK TO CHECK RESPAWN
+            </button>
+            <span className="font-['Chakra_Petch'] text-xs font-black tracking-widest text-slate-500 dark:text-[#8292A7]">CHECK RESPAWN</span>
+          </div>
+        </div>
+        <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+          <div className="mb-7 max-w-2xl">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500 dark:text-[#8192A8]">Independent gaming journalism</p>
+            <h1 className="font-['Chakra_Petch'] text-3xl font-black uppercase text-slate-950 dark:text-white sm:text-4xl">Submit Your Game</h1>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-[#91A1B5]">Share your game with the Check Respawn editorial team. Provide your game details and a contact email so our team can review your submission.</p>
+          </div>
+          <GameSubmissionModal isOpen={true} standalone onClose={exitSubmitGameRoute} />
+        </main>
+      </div>
+    );
+  }
 
   // Standalone /admin portal (completely separated from the main site UI)
   if (onAdminRoute) {
@@ -369,7 +408,6 @@ export function App() {
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenSubscribe={() => setIsSubscribeOpen(true)}
         onOpenRss={() => setIsRssOpen(true)}
-        onSubmitGame={() => setIsGameSubmissionOpen(true)}
       />
 
       {/* Trending Bar */}
@@ -541,7 +579,6 @@ export function App() {
         onClose={() => setIsRssOpen(false)}
       />
 
-      <GameSubmissionModal isOpen={isGameSubmissionOpen} onClose={() => setIsGameSubmissionOpen(false)} />
 
       {/* Persistent Footer */}
       <Footer
