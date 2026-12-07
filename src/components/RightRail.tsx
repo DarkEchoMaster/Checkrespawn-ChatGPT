@@ -66,7 +66,7 @@ export const RightRail: React.FC<RightRailProps> = ({
 
                 {/* Thumbnail Image */}
                 <div className="w-16 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-[#121A26] border border-slate-200 dark:border-[#1B2638]">
-                  <ArticleArtwork article={article} className="w-full h-full" /> handleCoverImageError(e, article.category)}
+                  <ArticleArtwork article={article} className="w-full h-full" />
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
