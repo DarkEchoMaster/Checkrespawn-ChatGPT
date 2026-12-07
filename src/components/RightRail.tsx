@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Article } from '../types.js';
 import { Send, Flame, CheckCircle } from 'lucide-react';
-import { getFallbackCoverImage, handleCoverImageError } from '../utils/imageFallback.js';
 import { getArticleImageAlt } from '../utils/seo.js';
 
 interface RightRailProps {
