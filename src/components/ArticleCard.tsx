@@ -73,7 +73,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         className="group flex gap-3 p-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-500/50 dark:bg-[#0B0F17] dark:hover:bg-[#121824] dark:border-[#17202E] dark:hover:border-[#00FF9D]/30 transition-all cursor-pointer shadow-sm dark:shadow-none"
       >
         <div className="relative w-24 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-[#121A26]">
-          <ArticleArtwork article={article} className="w-full h-full" /> handleCoverImageError(e, article.category)}
+          <ArticleArtwork article={article} className="w-full h-full" />
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
           {article.review && (
@@ -115,7 +115,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
     >
       {/* Cover Image Container */}
       <div className="relative w-full aspect-video overflow-hidden bg-slate-100 dark:bg-[#111722]">
-        <ArticleArtwork article={article} className="w-full h-full" /> handleCoverImageError(e, article.category)}
+        <ArticleArtwork article={article} className="w-full h-full" />
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
         />
 
