@@ -488,8 +488,6 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
       {/* Hero Cover Image */}
       <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-[#1C2738] bg-slate-100 dark:bg-[#0A0D15] shadow-lg dark:shadow-xl">
         <ArticleArtwork article={article} className="w-full aspect-video max-h-[460px]" />
-          className="w-full h-auto max-h-[460px] object-cover"
-        />
         {article.coverImageCaption && (
           <div className="p-3 bg-slate-50 dark:bg-[#080C14] text-[11px] text-slate-600 dark:text-[#718296] border-t border-slate-200 dark:border-[#151D2A]">
             {article.coverImageCaption}
@@ -795,8 +793,6 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                   <div className="space-y-2.5">
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-slate-100 dark:bg-[#141C29]">
                       <ArticleArtwork article={rec} className="w-full h-full" />
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
                       {rec.review && (
                         <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white dark:bg-[#00FF9D] dark:text-[#06090F] font-['Chakra_Petch'] font-black text-[10px] shadow-sm">
                           <Star className="w-2.5 h-2.5 fill-current" />
