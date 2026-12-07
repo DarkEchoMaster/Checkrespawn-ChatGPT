@@ -1,11 +1,10 @@
 import React from 'react';
+import { ContributorAvatar } from './ContributorAvatar.js';
 import { Article } from '../types.js';
 import { Clock, Star, Eye } from 'lucide-react';
 import {
   getFallbackCoverImage,
   handleCoverImageError,
-  getAvatarSrc,
-  handleAvatarImageError,
 } from '../utils/imageFallback.js';
 import { getArticleImageAlt } from '../utils/seo.js';
 
@@ -170,13 +169,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         {/* Footer Meta */}
         <div className="pt-3 border-t border-slate-100 dark:border-[#16202E] flex items-center justify-between text-xs text-slate-500 dark:text-[#708194]">
           <div className="flex items-center gap-2">
-            <img
-              src={getAvatarSrc(article.authorAvatar)}
-              alt={`${article.authorName} — Check Respawn contributor portrait`}
-              referrerPolicy="no-referrer"
-              onError={handleAvatarImageError}
-              className="w-5 h-5 rounded-full object-cover border border-slate-200 dark:border-[#1E2B3D]"
-            />
+            <ContributorAvatar id={article.authorId || article.authorName} name={article.authorName} size="sm" />
             <span className="text-slate-700 group-hover:text-slate-950 dark:text-[#A2B1C2] dark:group-hover:text-white transition-colors truncate max-w-[120px] font-medium dark:font-normal">
               {article.authorName}
             </span>
