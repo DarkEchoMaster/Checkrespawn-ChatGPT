@@ -12,7 +12,7 @@ import { AboutView } from './components/AboutView.js';
 import { EditorialDashboard } from './components/EditorialDashboard.js';
 import { SearchModal } from './components/SearchModal.js';
 import { SubscribeModal } from './components/SubscribeModal.js';
-import { GameSubmissionModal } from './components/GameSubmissionModal.js';
+import { GameSubmissionPage } from './components/GameSubmissionPage.js';
 import { Footer } from './components/Footer.js';
 import { AdminLoginModal } from './components/AdminLoginModal.js';
 import { useAdminAuth } from './context/AdminAuthContext.js';
@@ -45,20 +45,21 @@ const SECTION_TO_PATH: Record<string, string> = {
   About: '/about',
 };
 
-function parseRoutePath(): { onAdmin: boolean; section: string; articleSlug: string | null } {
+function parseRoutePath(): { onAdmin: boolean; onSubmitGame: boolean; section: string; articleSlug: string | null } {
   if (typeof window === 'undefined') {
-    return { onAdmin: false, section: 'Home', articleSlug: null };
+    return { onAdmin: false, onSubmitGame: false, section: 'Home', articleSlug: null };
   }
   const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
   if (cleanPath === '/admin') {
-    return { onAdmin: true, section: 'Home', articleSlug: null };
+    return { onAdmin: true, onSubmitGame: false, section: 'Home', articleSlug: null };
   }
   if (cleanPath.startsWith('/article/')) {
     const slug = decodeURIComponent(cleanPath.slice('/article/'.length));
-    return { onAdmin: false, section: 'Home', articleSlug: slug || null };
+    return { onAdmin: false, onSubmitGame: false, section: 'Home', articleSlug: slug || null };
   }
+  if (cleanPath.toLowerCase() === '/submit-game') return { onAdmin: false, onSubmitGame: true, section: 'Home', articleSlug: null };
   const matchedSection = PATH_TO_SECTION[cleanPath.toLowerCase()] || 'Home';
-  return { onAdmin: false, section: matchedSection, articleSlug: null };
+  return { onAdmin: false, onSubmitGame: false, section: matchedSection, articleSlug: null };
 }
 
 function isAdminPath(): boolean {
@@ -69,6 +70,7 @@ export function App() {
   const { isAdmin, adminToken, openLoginModal, logout } = useAdminAuth();
   const [initialRoute] = useState(() => parseRoutePath());
   const [onAdminRoute, setOnAdminRoute] = useState<boolean>(initialRoute.onAdmin);
+  const [onSubmitGamePage, setOnSubmitGamePage] = useState<boolean>(initialRoute.onSubmitGame);
   const [currentSection, setCurrentSection] = useState<string>(initialRoute.section);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [pendingArticleSlug, setPendingArticleSlug] = useState<string | null>(initialRoute.articleSlug);
@@ -81,14 +83,18 @@ export function App() {
   // Modals
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState<boolean>(false);
-  const [isGameSubmissionOpen, setIsGameSubmissionOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const handlePopState = () => {
       const parsed = parseRoutePath();
       setOnAdminRoute(parsed.onAdmin);
+      setOnSubmitGamePage(parsed.onSubmitGame);
       setSelectedTag(undefined);
-      if (parsed.articleSlug) {
+      if (parsed.onSubmitGame) {
+        setPendingArticleSlug(null);
+        setSelectedArticle(null);
+        setCurrentSection('Home');
+      } else if (parsed.articleSlug) {
         setPendingArticleSlug(parsed.articleSlug);
       } else {
         setPendingArticleSlug(null);
@@ -103,7 +109,7 @@ export function App() {
   // Reset the viewport whenever the active page changes, including browser back/forward navigation.
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [onAdminRoute, currentSection, selectedArticle]);
+  }, [onAdminRoute, onSubmitGamePage, currentSection, selectedArticle]);
 
   // Fetch articles and authors from server
   const loadData = async () => {
@@ -208,12 +214,24 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenSubmitGamePage = () => {
+    if (window.location.pathname !== '/submit-game') window.history.pushState({}, '', '/submit-game');
+    setOnAdminRoute(false);
+    setOnSubmitGamePage(true);
+    setCurrentSection('Home');
+    setPendingArticleSlug(null);
+    setSelectedArticle(null);
+    setSelectedTag(undefined);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectSection = (section: string) => {
     const targetPath = SECTION_TO_PATH[section] || '/';
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
     setCurrentSection(section);
+    setOnSubmitGamePage(false);
     setPendingArticleSlug(null);
     setSelectedArticle(null);
     setSelectedTag(undefined);
@@ -367,7 +385,7 @@ export function App() {
         onSelectSection={handleSelectSection}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenSubscribe={() => setIsSubscribeOpen(true)}
-        onSubmitGame={() => setIsGameSubmissionOpen(true)}
+        onSubmitGame={handleOpenSubmitGamePage}
       />
 
       {/* Trending Bar */}
@@ -376,7 +394,9 @@ export function App() {
       {/* Main App Content Viewport */}
       <main className="flex-grow w-full">
         {/* VIEW 1: Single Article Reader */}
-        {selectedArticle ? (
+        {onSubmitGamePage ? (
+          <GameSubmissionPage onBack={() => handleSelectSection('Home')} />
+        ) : selectedArticle ? (
           <ArticleDetail
             article={selectedArticle}
             relatedArticles={publishedArticles.filter((a) => a.id !== selectedArticle.id)}
@@ -532,8 +552,6 @@ export function App() {
         isOpen={isSubscribeOpen}
         onClose={() => setIsSubscribeOpen(false)}
       />
-
-      <GameSubmissionModal isOpen={isGameSubmissionOpen} onClose={() => setIsGameSubmissionOpen(false)} />
 
       {/* Persistent Footer */}
       <Footer
