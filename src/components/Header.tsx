@@ -41,19 +41,10 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="max-w-7xl mx-auto px-4 lg:px-8 py-1.5 flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-[#8A99AD] min-w-0">
           <div className="min-w-0 flex items-center">
             <span className="font-['Chakra_Petch'] font-semibold tracking-wider uppercase text-[10px] sm:text-xs text-slate-600 dark:text-[#8A99AD]">
-              INDIE GAME SUBMISSION:
+              INDEPENDENT GAMING JOURNALISM
             </span>
           </div>
-
-          <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenSubmitGame}
-              className="inline-flex items-center rounded-md border border-slate-300 bg-slate-200 px-2.5 py-1.5 text-[10px] sm:text-[11px] font-['Chakra_Petch'] font-extrabold tracking-wider uppercase text-slate-700 transition-colors hover:bg-slate-300 hover:text-slate-950 dark:border-[#53677F] dark:bg-[#34465B] dark:text-[#E2EAF3] dark:hover:bg-[#435A73]"
-            >
-              SUBMIT A GAME
-            </button>
-          </div>
+          <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0" />
         </div>
       </div>
 
