@@ -412,6 +412,28 @@ export function App() {
       {/* Trending Bar */}
       <TrendingBar onTagClick={handleTagClick} selectedTag={selectedTag} />
 
+      {/* Indie game submission page link, directly below site navigation and categories */}
+      <section className="w-full border-b border-slate-200 bg-slate-100 dark:border-[#1A2737] dark:bg-[#101824]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 lg:px-8">
+          <span className="font-['Chakra_Petch'] text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-[#9AABC0] sm:text-xs">
+            INDIE GAME SUBMISSION:
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              window.history.pushState({}, '', '/submit-game');
+              setOnSubmitGameRoute(true);
+              setSelectedArticle(null);
+              setPendingArticleSlug(null);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="inline-flex shrink-0 items-center rounded-md border border-slate-300 bg-slate-200 px-3 py-2 font-['Chakra_Petch'] text-[10px] font-extrabold uppercase tracking-wider text-slate-700 transition-colors hover:bg-slate-300 hover:text-slate-950 dark:border-[#53677F] dark:bg-[#34465B] dark:text-[#E2EAF3] dark:hover:bg-[#435A73] sm:text-[11px]"
+          >
+            SUBMIT A GAME
+          </button>
+        </div>
+      </section>
+
       {/* Main App Content Viewport */}
       <main className="flex-grow w-full">
         {/* VIEW 1: Single Article Reader */}
