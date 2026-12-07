@@ -1,4 +1,5 @@
 import { Article } from '../src/types.js';
+import { SEO_ARTICLES } from './seo_articles_seed.js';
 
 export const INITIAL_ARTICLES: Article[] = [
   {
@@ -1155,4 +1156,5 @@ Real handheld greatness lives inside the **10W to 17W efficiency window**, where
 
 If your library leans toward competitive shooters, modding tools, and PC storefront deals, dedicated gaming OS handhelds with 70Wh+ batteries and tactile back paddles deliver unmatched versatility. For pure plug-and-play living-room simplicity, hybrid consoles remain undefeated. Either way, portable engineering has never been sharper.`,
   },
+  ...SEO_ARTICLES,
 ];

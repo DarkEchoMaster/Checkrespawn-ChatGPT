@@ -192,10 +192,10 @@ class Database {
       CREATE INDEX IF NOT EXISTS idx_publishing_logs_ts ON publishing_logs(timestamp DESC);
 
       CREATE TABLE IF NOT EXISTS admin_credentials (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        salt TEXT NOT NULL,
-        hash TEXT NOT NULL,
-        created_at TEXT NOT NULL
+        id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, hash TEXT NOT NULL, created_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS game_submissions (
+        id TEXT PRIMARY KEY, game_title TEXT NOT NULL, developer TEXT NOT NULL, platform TEXT NOT NULL, genre TEXT NOT NULL, release_date TEXT, website TEXT, trailer_url TEXT, contact_email TEXT, description TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL
       );
     `);
 
@@ -1133,6 +1133,21 @@ class Database {
       return true;
     }
     return false;
+  }
+
+  public createGameSubmission(input: { gameTitle: string; developer: string; platform: string; genre: string; releaseDate?: string; website?: string; trailerUrl?: string; contactEmail?: string; description: string }) {
+    const id = `game-sub-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    const createdAt = new Date().toISOString();
+    this.sqlite.prepare(`INSERT INTO game_submissions (id, game_title, developer, platform, genre, release_date, website, trailer_url, contact_email, description, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`).run(id, input.gameTitle, input.developer, input.platform, input.genre, input.releaseDate || null, input.website || null, input.trailerUrl || null, input.contactEmail || null, input.description, createdAt);
+    this.addLog('info', `New game submission received: ${input.gameTitle}`, `Developer: ${input.developer}; ID: ${id}`);
+    return { id, status: 'pending', createdAt };
+  }
+
+  public incrementArticleViews(identifier: string): Article | undefined {
+    const row = this.sqlite.prepare('SELECT id FROM articles WHERE slug = ? OR id = ? LIMIT 1').get(identifier, identifier) as { id: string } | undefined;
+    if (!row) return undefined;
+    this.sqlite.prepare('UPDATE articles SET views = views + 1 WHERE id = ?').run(row.id);
+    return this.getArticleBySlugOrId(row.id);
   }
 
   // Authors API

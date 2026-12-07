@@ -1,6 +1,6 @@
 import React from 'react';
 import { Article } from '../types.js';
-import { Clock, Star } from 'lucide-react';
+import { Clock, Star, Eye } from 'lucide-react';
 import {
   getFallbackCoverImage,
   handleCoverImageError,
@@ -109,6 +109,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             <span>{article.authorName}</span>
             <span>•</span>
             <span>{formatDate(article.publishedAt)}</span>
+            <span>•</span><span className="inline-flex items-center gap-1"><Eye className="w-3 h-3" />{Number(article.views || 0).toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -188,6 +189,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             </div>
             <span>•</span>
             <span>{formatDate(article.publishedAt)}</span>
+            <span className="inline-flex items-center gap-1"><Eye className="w-3 h-3" />{Number(article.views || 0).toLocaleString()} views</span>
           </div>
         </div>
       </div>

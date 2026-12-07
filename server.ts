@@ -262,6 +262,19 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.post('/api/game-submissions', (req, res) => {
+  try {
+    const clean = (v: unknown, max: number) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+    const gameTitle = clean(req.body?.gameTitle, 120), developer = clean(req.body?.developer, 120), platform = clean(req.body?.platform, 80), genre = clean(req.body?.genre, 80), description = clean(req.body?.description, 3000);
+    const releaseDate = clean(req.body?.releaseDate, 40), website = clean(req.body?.website, 300), trailerUrl = clean(req.body?.trailerUrl, 300), contactEmail = clean(req.body?.contactEmail, 254);
+    if (!gameTitle || !developer || !platform || !genre || description.length < 40) return res.status(400).json({ error: 'Complete all required fields and provide at least 40 characters about the game.' });
+    if ((website && !/^https:\/\//i.test(website)) || (trailerUrl && !/^https:\/\//i.test(trailerUrl))) return res.status(400).json({ error: 'Website and trailer links must begin with https://.' });
+    if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return res.status(400).json({ error: 'Enter a valid contact email.' });
+    const submission = db.createGameSubmission({ gameTitle, developer, platform, genre, releaseDate, website, trailerUrl, contactEmail, description });
+    return res.status(201).json({ success: true, submission });
+  } catch { return res.status(500).json({ error: 'Unable to submit the game right now. Please try again later.' }); }
+});
+
 // Get Articles
 app.get('/api/articles', (req, res) => {
   try {
@@ -288,13 +301,12 @@ app.get('/api/articles', (req, res) => {
 // Get Single Article
 app.get('/api/articles/:slugOrId', (req, res) => {
   try {
-    const article = db.getArticleBySlugOrId(req.params.slugOrId);
+    let article = db.getArticleBySlugOrId(req.params.slugOrId);
     if (!article) {
       return res.status(404).json({ error: 'Article not found' });
     }
-    if (article.status !== 'published' && !isRequestAdmin(req)) {
-      return res.status(404).json({ error: 'Article not found' });
-    }
+    if (article.status !== 'published' && !isRequestAdmin(req)) return res.status(404).json({ error: 'Article not found' });
+    if (article.status === 'published' && !isRequestAdmin(req)) article = db.incrementArticleViews(req.params.slugOrId) || article;
 
     // Automated suggestion logic: score across all published articles by shared tags, same category, and popularity
     const { articles: allPublished } = db.getArticles({

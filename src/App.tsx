@@ -15,6 +15,7 @@ import { SubscribeModal } from './components/SubscribeModal.js';
 import { RssModal } from './components/RssModal.js';
 import { Footer } from './components/Footer.js';
 import { AdminLoginModal } from './components/AdminLoginModal.js';
+import { GameSubmissionModal } from './components/GameSubmissionModal.js';
 import { useAdminAuth } from './context/AdminAuthContext.js';
 import { applyDocumentSeo } from './utils/seo.js';
 import { RefreshCw, Lock, Shield, LogOut, ArrowLeft } from 'lucide-react';
@@ -82,6 +83,7 @@ export function App() {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState<boolean>(false);
   const [isRssOpen, setIsRssOpen] = useState<boolean>(false);
+  const [isGameSubmissionOpen, setIsGameSubmissionOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -190,6 +192,10 @@ export function App() {
     setOnAdminRoute(false);
     setPendingArticleSlug(null);
     setSelectedArticle(article);
+    fetch(`/api/articles/${encodeURIComponent(article.slug || article.id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (data?.article) { setSelectedArticle(data.article); setArticles((current) => current.map((item) => item.id === data.article.id ? data.article : item)); } })
+      .catch((error) => console.error('Unable to record article view:', error));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -363,6 +369,7 @@ export function App() {
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenSubscribe={() => setIsSubscribeOpen(true)}
         onOpenRss={() => setIsRssOpen(true)}
+        onSubmitGame={() => setIsGameSubmissionOpen(true)}
       />
 
       {/* Trending Bar */}
@@ -533,6 +540,8 @@ export function App() {
         isOpen={isRssOpen}
         onClose={() => setIsRssOpen(false)}
       />
+
+      <GameSubmissionModal isOpen={isGameSubmissionOpen} onClose={() => setIsGameSubmissionOpen(false)} />
 
       {/* Persistent Footer */}
       <Footer
