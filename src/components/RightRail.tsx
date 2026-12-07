@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ArticleArtwork } from './ArticleArtwork.js';
 import { Article } from '../types.js';
 import { Send, Flame, CheckCircle } from 'lucide-react';
 import { getArticleImageAlt } from '../utils/seo.js';
