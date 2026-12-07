@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
+import { ContributorAvatar } from './ContributorAvatar.js';
 import { Author, Article } from '../types.js';
 import { Search, ShieldCheck, Gamepad2 } from 'lucide-react';
 import {
   getFallbackCoverImage,
   handleCoverImageError,
-  getAvatarSrc,
-  handleAvatarImageError,
 } from '../utils/imageFallback.js';
 import { getArticleImageAlt } from '../utils/seo.js';
 
@@ -126,13 +125,7 @@ export const AuthorsView: React.FC<AuthorsViewProps> = ({ authors, articles, onS
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={getAvatarSrc(author.avatar)}
-                    alt={`${author.name}, ${author.role} at Check Respawn`}
-                    referrerPolicy="no-referrer"
-                    onError={handleAvatarImageError}
-                    className="w-12 h-12 rounded-full object-cover border-2 border-slate-200 dark:border-[#1E2B3E] flex-shrink-0"
-                  />
+                  <ContributorAvatar id={author.id} name={author.name} />
                   <div className="min-w-0">
                     <h3 className="text-sm font-['Chakra_Petch'] font-bold text-slate-900 dark:text-white truncate">
                       {author.name}
@@ -181,13 +174,7 @@ export const AuthorsView: React.FC<AuthorsViewProps> = ({ authors, articles, onS
         <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#090E17] border border-emerald-400 dark:border-[#00FF9D]/40 space-y-6 animate-in slide-in-from-top duration-300 shadow-lg dark:shadow-none">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-[#172335]">
             <div className="flex items-center gap-4">
-              <img
-                src={getAvatarSrc(activeAuthor.avatar)}
-                alt={`${activeAuthor.name}, ${activeAuthor.role} at Check Respawn`}
-                referrerPolicy="no-referrer"
-                onError={handleAvatarImageError}
-                className="w-16 h-16 rounded-full object-cover border-2 border-emerald-500 dark:border-[#00FF9D]"
-              />
+              <ContributorAvatar id={activeAuthor.id} name={activeAuthor.name} size="lg" className="border-emerald-500 dark:border-[#00FF9D]" />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-xl font-['Chakra_Petch'] font-black uppercase text-slate-900 dark:text-white">
