@@ -1,5 +1,6 @@
 import { scrypt } from "scrypt-js";
 import { INITIAL_ARTICLES } from "../../server/articles_seed.js";
+import { SEO_ARTICLES } from "../../server/seo_articles_seed.js";
 import { INITIAL_AUTHORS } from "../../server/authors_seed.js";
 
 interface Env { DB: D1Database; ADMIN_PASSCODE?: string; SESSION_SECRET?: string; OPENAI_API_KEY?: string }
@@ -28,6 +29,17 @@ async function seed(db:D1Database){
  for(const a of INITIAL_AUTHORS as Author[]) stmts.push(db.prepare("INSERT OR IGNORE INTO app_authors(id,slug,data_json) VALUES(?,?,?)").bind(a.id,a.slug,JSON.stringify(a)));
  if(stmts.length) await db.batch(stmts);
  await addLog(db,"info","Initialized Check Respawn D1 datastore with bundled editorial seed content.");
+}
+async function seedSeoArticles(db:D1Database){
+ if(await setting(db,"seo_articles_seeded"))return;
+ for(const article of SEO_ARTICLES as Article[]){if(!await getArticle(db,article.id))await saveArticle(db,article);}
+ await setSetting(db,"seo_articles_seeded","1");
+}
+async function ensureGameSubmissions(db:D1Database){
+ if(await setting(db,"game_submissions_table_ready"))return;
+ await db.prepare("CREATE TABLE IF NOT EXISTS app_game_submissions (id TEXT PRIMARY KEY, game_title TEXT NOT NULL, developer TEXT NOT NULL, platform TEXT NOT NULL, genre TEXT NOT NULL, release_date TEXT, website TEXT, trailer_url TEXT, contact_email TEXT, description TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS idx_app_game_submissions_created ON app_game_submissions(created_at DESC)").run();
+ await setSetting(db,"game_submissions_table_ready","1");
 }
 async function allArticles(db:D1Database){const r=await db.prepare("SELECT data_json FROM app_articles").all<{data_json:string}>();return r.results.map(x=>JSON.parse(x.data_json) as Article)}
 async function allAuthors(db:D1Database){const r=await db.prepare("SELECT data_json FROM app_authors ORDER BY rowid").all<{data_json:string}>();return r.results.map(x=>JSON.parse(x.data_json) as Author)}
@@ -60,18 +72,31 @@ async function ensurePipeline(db:D1Database){
 async function pipelineStatus(db:D1Database,date?:string){await ensurePipeline(db);const target=date||new Date().toISOString().slice(0,10);const jobs=await allJobs(db,target);return {date:target,totalSlots:10,completedSlots:jobs.filter(j=>j.status==="published").length,scheduledSlots:jobs.filter(j=>j.status==="scheduled").length,needsReviewSlots:jobs.filter(j=>j.status==="needs_review").length,failedSlots:jobs.filter(j=>j.status==="failed").length,jobs,logs:await logs(db)}}
 function articleMatches(a:Article,q:string){const s=q.toLowerCase();return [a.headline,a.summary,a.bodyMarkdown,(a.tags||[]).join(" "),a.category].join(" ").toLowerCase().includes(s)}
 async function handler(request:Request,env:Env){
- await seed(env.DB);const url=new URL(request.url);const path=url.pathname;const method=request.method;const admin=await isAdmin(request,env);
+ await seed(env.DB);await seedSeoArticles(env.DB);await ensureGameSubmissions(env.DB);const url=new URL(request.url);const path=url.pathname;const method=request.method;const admin=await isAdmin(request,env);
  if(path==="/api/health"){const articles=await allArticles(env.DB);return json({status:"ok",site:"Check Respawn",database:"d1",authorsCount:(await allAuthors(env.DB)).length,articlesCount:articles.filter(a=>a.status==="published").length,categories:articles.filter(a=>a.status==="published").reduce((o:any,a)=>{o[a.category]=(o[a.category]||0)+1;return o},{}),openAIConfigured:!!env.OPENAI_API_KEY})}
  if(path==="/api/admin/status"&&method==="GET")return json({isAdmin:admin,needsSetup:!env.ADMIN_PASSCODE&&!await setting(env.DB,"admin_salt")});
  if(path==="/api/admin/setup"&&method==="POST"){if(env.ADMIN_PASSCODE||await setting(env.DB,"admin_salt"))return json({error:"Admin access is already configured."},409);const b=await request.json() as any;const pass=String(b.password||"").trim();if(pass.length<8)return json({error:"Admin passcode must be at least 8 characters."},400);const cred=await hashPass(pass);await env.DB.batch([env.DB.prepare("INSERT OR IGNORE INTO app_settings(key,value,updated_at) VALUES('admin_salt',?,?)").bind(cred.salt,Date.now()),env.DB.prepare("INSERT OR IGNORE INTO app_settings(key,value,updated_at) VALUES('admin_hash',?,?)").bind(cred.hash,Date.now())]);if(!await setting(env.DB,"admin_hash"))return json({error:"Admin access is already configured."},409);await addLog(env.DB,"info","Initial admin credential claimed via first-run setup.");return json({token:await signToken(env.DB,env),isAdmin:true},201)}
  if(path==="/api/admin/login"&&method==="POST"){if(!env.ADMIN_PASSCODE&&!await setting(env.DB,"admin_salt"))return json({error:"Admin passcode not yet configured. Complete first-run setup."},400);const b=await request.json() as any;const pass=String(b.password||"").trim();let valid=false;if(env.ADMIN_PASSCODE)valid=safeEqual(pass,env.ADMIN_PASSCODE.trim());else{const salt=await setting(env.DB,"admin_salt"),hash=await setting(env.DB,"admin_hash");if(salt&&hash)valid=await verifyPass(pass,salt,hash)}if(!valid)return json({error:"Invalid admin passcode."},401);return json({token:await signToken(env.DB,env),isAdmin:true})}
  if(path==="/api/admin/logout"&&method==="POST")return json({success:true});
+ if(path==="/api/game-submissions"&&method==="POST"){
+  let b:any={};try{b=await request.json()}catch{return json({error:"Invalid submission data."},400)}
+  const clean=(v:unknown,max:number)=>typeof v==="string"?v.trim().slice(0,max):"";
+  const gameTitle=clean(b.gameTitle,120),developer=clean(b.developer,120),platform=clean(b.platform,80),genre=clean(b.genre,80),description=clean(b.description,3000);
+  const releaseDate=clean(b.releaseDate,40),website=clean(b.website,300),trailerUrl=clean(b.trailerUrl,300),contactEmail=clean(b.contactEmail,254);
+  if(!gameTitle||!developer||!platform||!genre||description.length<40)return json({error:"Complete all required fields and provide at least 40 characters about the game."},400);
+  if((website&&!/^https:\/\//i.test(website))||(trailerUrl&&!/^https:\/\//i.test(trailerUrl)))return json({error:"Website and trailer links must begin with https://."},400);
+  if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))return json({error:"Enter a valid contact email."},400);
+  const id="game-sub-"+Date.now()+"-"+randomHex(4),createdAt=new Date().toISOString();
+  await env.DB.prepare("INSERT INTO app_game_submissions(id,game_title,developer,platform,genre,release_date,website,trailer_url,contact_email,description,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,'pending',?)").bind(id,gameTitle,developer,platform,genre,releaseDate||null,website||null,trailerUrl||null,contactEmail||null,description,createdAt).run();
+  await addLog(env.DB,"info","New game submission received: "+gameTitle,"Developer: "+developer+"; ID: "+id);
+  return json({success:true,submission:{id,status:"pending",createdAt}},201);
+ }
  if(path==="/api/articles"&&method==="GET"){const q=url.searchParams;let list=await allArticles(env.DB);const category=q.get("category"),status=q.get("status"),authorId=q.get("authorId"),search=q.get("search");if(category)list=list.filter(a=>a.category===category);list=list.filter(a=>admin?( !status||a.status===status):a.status==="published");if(authorId)list=list.filter(a=>a.authorId===authorId);if(search)list=list.filter(a=>articleMatches(a,search));if(q.has("featured"))list=list.filter(a=>!!a.featured===(q.get("featured")==="true"));if(q.has("trending"))list=list.filter(a=>!!a.trending===(q.get("trending")==="true"));list.sort((a,b)=>new Date(b.publishedAt).getTime()-new Date(a.publishedAt).getTime());const total=list.length;const offset=Math.max(0,Number(q.get("offset")||0));const limit=Math.min(200,Math.max(1,Number(q.get("limit")||50)));return json({articles:list.slice(offset,offset+limit),total,limit,offset})}
  const articleRoute=path.match(/^\/api\/articles\/([^/]+)(?:\/(corrections|approve))?$/);
- if(articleRoute){const id=decodeURIComponent(articleRoute[1]);const action=articleRoute[2];const article=await getArticle(env.DB,id);
+ if(articleRoute){const id=decodeURIComponent(articleRoute[1]);const action=articleRoute[2];let article=await getArticle(env.DB,id);
   if(action==="corrections"&&method==="POST"){const b=await request.json() as any;if(!b.summary||!b.details)return json({error:"Summary and details are required for an editorial correction."},400);if(!article)return json({error:"Article not found"},404);const correction={id:`cor-${Date.now()}`,date:new Date().toISOString(),summary:b.summary,details:b.details,editorName:b.editorName||"Managing Editor"};const updated={...article,corrections:[correction,...(article.corrections||[])],updatedAt:new Date().toISOString()};await saveArticle(env.DB,updated);await addLog(env.DB,"warn",`Editorial correction appended to "${article.headline}"`,`By: ${correction.editorName}`,undefined,article.id);return json(updated)}
   if(action==="approve"&&method==="POST"){if(!admin)return json({error:"Admin authentication required."},401);if(!article)return json({error:"Article not found"},404);const b=await request.json() as any;const scheduledFor=b.scheduledFor;const updated={...article,status:scheduledFor?"scheduled":"published",scheduledFor:scheduledFor||undefined,publishedAt:scheduledFor?article.publishedAt:new Date().toISOString(),updatedAt:new Date().toISOString()};await saveArticle(env.DB,updated);await addLog(env.DB,"success",`Editor approved article "${article.headline}" (${updated.status})`);return json(updated)}
-  if(method==="GET"){if(!article||article.status!=="published"&&!admin)return json({error:"Article not found"},404);const all=(await allArticles(env.DB)).filter(a=>a.status==="published"&&a.id!==article.id);const tags=new Set((article.tags||[]).map((t:string)=>t.toLowerCase()));const related=all.map(a=>({a,score:(a.tags||[]).filter((t:string)=>tags.has(t.toLowerCase())).length*10+(a.category===article.category?4:0)})).sort((a,b)=>b.score-a.score||(b.a.views||0)-(a.a.views||0)).slice(0,3).map(x=>x.a);const author=(await allAuthors(env.DB)).find(a=>a.id===article.authorId)||null;return json({article,related,author})}
+  if(method==="GET"){if(!article||article.status!=="published"&&!admin)return json({error:"Article not found"},404);if(article.status==="published"&&!admin){article={...article,views:Number(article.views||0)+1};await saveArticle(env.DB,article)}const all=(await allArticles(env.DB)).filter(a=>a.status==="published"&&a.id!==article.id);const tags=new Set((article.tags||[]).map((t:string)=>t.toLowerCase()));const related=all.map(a=>({a,score:(a.tags||[]).filter((t:string)=>tags.has(t.toLowerCase())).length*10+(a.category===article.category?4:0)})).sort((a,b)=>b.score-a.score||(b.a.views||0)-(a.a.views||0)).slice(0,3).map(x=>x.a);const author=(await allAuthors(env.DB)).find(a=>a.id===article.authorId)||null;return json({article,related,author})}
   if(method==="PUT"){if(!admin)return json({error:"Admin authentication required."},401);if(!article)return json({error:"Article not found"},404);const updates=await request.json() as any;const updated={...article,...updates,id:article.id,updatedAt:new Date().toISOString()};if(updates.slug&&updates.slug!==article.slug)updated.slug=slugify(updates.slug);await saveArticle(env.DB,updated);return json(updated)}
   if(method==="DELETE"){if(!admin)return json({error:"Admin authentication required."},401);if(!article)return json({error:"Article not found"},404);await env.DB.prepare("DELETE FROM app_articles WHERE id=?").bind(article.id).run();await addLog(env.DB,"warn",`Deleted article "${article.headline}" (ID: ${article.id})`);return json({success:true})}
  }

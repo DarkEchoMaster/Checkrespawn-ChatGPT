@@ -12,6 +12,7 @@ import { AboutView } from './components/AboutView.js';
 import { EditorialDashboard } from './components/EditorialDashboard.js';
 import { SearchModal } from './components/SearchModal.js';
 import { SubscribeModal } from './components/SubscribeModal.js';
+import { GameSubmissionModal } from './components/GameSubmissionModal.js';
 import { Footer } from './components/Footer.js';
 import { AdminLoginModal } from './components/AdminLoginModal.js';
 import { useAdminAuth } from './context/AdminAuthContext.js';
@@ -80,6 +81,7 @@ export function App() {
   // Modals
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState<boolean>(false);
+  const [isGameSubmissionOpen, setIsGameSubmissionOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -365,6 +367,7 @@ export function App() {
         onSelectSection={handleSelectSection}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenSubscribe={() => setIsSubscribeOpen(true)}
+        onSubmitGame={() => setIsGameSubmissionOpen(true)}
       />
 
       {/* Trending Bar */}
@@ -529,6 +532,8 @@ export function App() {
         isOpen={isSubscribeOpen}
         onClose={() => setIsSubscribeOpen(false)}
       />
+
+      <GameSubmissionModal isOpen={isGameSubmissionOpen} onClose={() => setIsGameSubmissionOpen(false)} />
 
       {/* Persistent Footer */}
       <Footer
