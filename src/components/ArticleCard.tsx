@@ -74,8 +74,6 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
       >
         <div className="relative w-24 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-[#121A26]">
           <ArticleArtwork article={article} className="w-full h-full" />
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
           {article.review && (
             <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white dark:bg-[#00FF9D] dark:text-[#05080E] font-['Chakra_Petch'] font-black text-[10px]">
               {article.review.score.toFixed(1)}
@@ -116,8 +114,6 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
       {/* Cover Image Container */}
       <div className="relative w-full aspect-video overflow-hidden bg-slate-100 dark:bg-[#111722]">
         <ArticleArtwork article={article} className="w-full h-full" />
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-        />
 
         {/* Gradient vignette */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15 dark:from-[#0A0E16] dark:via-transparent dark:to-black/30" />
