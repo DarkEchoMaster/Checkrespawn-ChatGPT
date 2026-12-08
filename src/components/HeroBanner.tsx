@@ -16,9 +16,15 @@ interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({ article, onSelectArticle }) => {
   return (
-    <div
-      onClick={() => onSelectArticle(article)}
-      className="relative w-full rounded-2xl overflow-hidden cursor-pointer group bg-white dark:bg-[#0A0E17] border border-slate-200 dark:border-[#1C2738] shadow-[0_12px_36px_rgba(15,23,42,0.10)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-emerald-500/60 dark:hover:border-[#00FF9D]/40"
+    <a
+      href={`/article/${encodeURIComponent(article.slug || article.id)}`}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onSelectArticle(article);
+      }}
+      aria-label={`Read featured article: ${article.headline}`}
+      className="relative block w-full rounded-2xl overflow-hidden cursor-pointer group bg-white dark:bg-[#0A0E17] border border-slate-200 dark:border-[#1C2738] shadow-[0_12px_36px_rgba(15,23,42,0.10)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-emerald-500/60 dark:hover:border-[#00FF9D]/40"
     >
       {/* Background Image Layer with Adaptive Vignettes */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-slate-100 dark:bg-[#0A0E17]">
@@ -108,6 +114,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ article, onSelectArticle
           </div>
         </div>
       </div>
-    </div>
+    </a>
   );
 };
