@@ -425,7 +425,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                 <span className="text-slate-900 dark:text-white font-bold text-sm">{article.authorName}</span>
               </div>
               <div className="text-[11px] text-slate-500 dark:text-[#6A7B8E]">
-                Staff Contributor • Check Respawn Editorial
+                {article.bylineType === 'ai_editorial' ? 'Check Respawn Editorial Team' : 'Author • Check Respawn'}
               </div>
             </div>
           </div>
