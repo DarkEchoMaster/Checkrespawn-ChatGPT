@@ -347,6 +347,43 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
       }
       if (/^---+$/.test(trimmed)) return <hr key={idx} className="my-8 border-slate-200 dark:border-[#1C2638]" />;
       const items = trimmed.split('\n').filter(Boolean);
+
+      // Render GitHub-flavoured Markdown tables instead of exposing their pipe syntax as text.
+      const isTableSeparator = (line: string) =>
+        /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line);
+      if (items.length >= 2 && items[0].includes('|') && isTableSeparator(items[1])) {
+        const parseCells = (line: string) =>
+          line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+        const headers = parseCells(items[0]);
+        const rows = items.slice(2).filter((line) => line.includes('|')).map(parseCells);
+        return (
+          <div key={idx} className="my-6 w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-[#1C2738]">
+            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+              <thead className="bg-slate-100 dark:bg-[#111A29]">
+                <tr>
+                  {headers.map((header, headerIdx) => (
+                    <th key={headerIdx} className="px-4 py-3 font-['Chakra_Petch'] font-bold uppercase tracking-wide text-slate-800 dark:text-white border-b border-slate-200 dark:border-[#263449]">
+                      {renderInlineMarkdown(header)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, rowIdx) => (
+                  <tr key={rowIdx} className="odd:bg-white even:bg-slate-50 dark:odd:bg-[#0B111C] dark:even:bg-[#101827]">
+                    {headers.map((_, cellIdx) => (
+                      <td key={cellIdx} className="px-4 py-3 align-top border-b border-slate-100 dark:border-[#1C2738] text-slate-700 dark:text-[#CBD5E1]">
+                        {renderInlineMarkdown(row[cellIdx] || '')}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+
       if (items.every((line) => /^[-*]\s+/.test(line))) {
         return <ul key={idx} className="my-4 space-y-2.5 list-none">{items.map((item, itemIdx) => <li key={itemIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-700 dark:text-[#B0C0D4] leading-relaxed"><span className="w-1.5 h-1.5 rounded-full bg-sky-600 dark:bg-[#00E5FF] mt-2.5 flex-shrink-0" /><span>{renderInlineMarkdown(item.replace(/^[-*]\s+/, ''))}</span></li>)}</ul>;
       }
