@@ -118,12 +118,14 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
               <li>
-                <button
-                  onClick={onOpenSubscribe}
+                <a
+                  href="https://discord.gg/GTHVEA4nkG"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-emerald-700 dark:text-[#00FF9D] hover:underline font-medium"
                 >
-                  Newsletter Sign-Up
-                </button>
+                  Join Our Discord
+                </a>
               </li>
             </ul>
           </div>
