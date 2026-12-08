@@ -8,7 +8,6 @@ interface HeaderProps {
   onSelectSection: (section: string) => void;
   onOpenSearch: () => void;
   onOpenSubscribe: () => void;
-  onOpenSubmitGame: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -16,7 +15,6 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectSection,
   onOpenSearch,
   onOpenSubscribe,
-  onOpenSubmitGame,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -36,26 +34,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full overflow-x-hidden bg-white/95 dark:bg-[#080B10]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#1A2332] transition-colors">
-      {/* Top utility sub-bar */}
-      <div className="border-b border-slate-200/80 dark:border-[#141B26]">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-1.5 flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-[#8A99AD] min-w-0">
-          <div className="min-w-0 flex items-center">
-            <span className="font-['Chakra_Petch'] font-bold tracking-wider uppercase text-[10px] sm:text-xs text-slate-600 dark:text-[#9AABC0]">
-              INDIE GAME SUBMISSION:
-            </span>
-          </div>
-          <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenSubmitGame}
-              className="inline-flex shrink-0 items-center rounded-md border border-slate-300 bg-slate-200 px-3 py-1.5 font-['Chakra_Petch'] text-[10px] font-extrabold uppercase tracking-wider text-slate-700 transition-colors hover:bg-slate-300 hover:text-slate-950 dark:border-[#53677F] dark:bg-[#34465B] dark:text-[#E2EAF3] dark:hover:bg-[#435A73] sm:text-[11px]"
-            >
-              SUBMIT A GAME
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* Main Header Container */}
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2 lg:gap-4 min-w-0">
         {/* Logo */}
