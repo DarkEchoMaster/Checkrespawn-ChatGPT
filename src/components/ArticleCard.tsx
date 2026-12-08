@@ -68,8 +68,14 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
 
   if (layout === 'compact') {
     return (
-      <div
-        onClick={() => onSelect(article)}
+      <a
+        href={`/article/${encodeURIComponent(article.slug || article.id)}`}
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onSelect(article);
+        }}
+        aria-label={`Read article: ${article.headline}`}
         className="group flex gap-3 p-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-500/50 dark:bg-[#0B0F17] dark:hover:bg-[#121824] dark:border-[#17202E] dark:hover:border-[#00FF9D]/30 transition-all cursor-pointer shadow-sm dark:shadow-none"
       >
         <div className="relative w-24 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-[#121A26]">
@@ -102,13 +108,22 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             <span className="inline-flex items-center gap-1"><Eye className="w-3 h-3" />{Number(article.views || 0).toLocaleString()} views</span>
           </div>
         </div>
-      </div>
+      </a>
     );
   }
 
   return (
+    <a
+      href={`/article/${encodeURIComponent(article.slug || article.id)}`}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onSelect(article);
+      }}
+      aria-label={`Read article: ${article.headline}`}
+      className="block h-full"
+    >
     <article
-      onClick={() => onSelect(article)}
       className="group flex flex-col rounded-xl overflow-hidden bg-white hover:bg-slate-50/80 border border-slate-200 hover:border-sky-500/60 dark:bg-[#0A0E16] dark:hover:bg-[#0E1420] dark:border-[#172130] dark:hover:border-[#00E5FF]/40 transition-all duration-300 shadow-sm hover:shadow-md dark:shadow-md cursor-pointer h-full"
     >
       {/* Cover Image Container */}
@@ -171,5 +186,6 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         </div>
       </div>
     </article>
+    </a>
   );
 };
