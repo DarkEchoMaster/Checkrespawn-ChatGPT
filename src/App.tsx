@@ -196,7 +196,6 @@ export function App() {
       window.history.pushState({}, '', nextUrl);
     }
     setOnAdminRoute(false);
-    setOnSubmitGameRoute(false);
     setPendingArticleSlug(null);
     setSelectedArticle(article);
     window.scrollTo({ top: 0, behavior: 'smooth' });
