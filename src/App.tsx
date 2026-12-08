@@ -217,7 +217,7 @@ export function App() {
       window.history.pushState({}, '', targetPath);
     }
     setCurrentSection(section);
-    setOnSubmitGameRoute(false);
+
     setPendingArticleSlug(null);
     setSelectedArticle(null);
     setSelectedTag(undefined);
