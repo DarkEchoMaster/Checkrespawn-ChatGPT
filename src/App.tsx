@@ -16,7 +16,7 @@ import { Footer } from './components/Footer.js';
 import { AdminLoginModal } from './components/AdminLoginModal.js';
 import { useAdminAuth } from './context/AdminAuthContext.js';
 import { applyDocumentSeo } from './utils/seo.js';
-import { RefreshCw, Lock, Shield, LogOut } from 'lucide-react';
+import { RefreshCw, Lock, Shield, LogOut, ArrowLeft } from 'lucide-react';
 
 const PATH_TO_SECTION: Record<string, string> = {
   '/': 'Home',
@@ -180,7 +180,6 @@ export function App() {
   const exitAdminRoute = () => {
     window.history.pushState({}, '', '/');
     setOnAdminRoute(false);
-    setOnSubmitGameRoute(false);
     setSelectedArticle(null);
     setPendingArticleSlug(null);
     setCurrentSection('Home');
