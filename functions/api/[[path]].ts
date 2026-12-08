@@ -31,8 +31,8 @@ async function seed(db:D1Database){
  await addLog(db,"info","Initialized Check Respawn D1 datastore with bundled editorial seed content.");
 }
 async function seedSeoArticles(db:D1Database){
- // Idempotently add any newly bundled editorial articles, including after the initial seed flag is set.
- for(const article of SEO_ARTICLES as Article[]){if(!await getArticle(db,article.id))await saveArticle(db,article);}
+ // Idempotently add newly bundled articles and stamp their real first-publication time.
+ for(const article of SEO_ARTICLES as Article[]){if(!await getArticle(db,article.id))await saveArticle(db,{...article,publishedAt:new Date().toISOString()});}
  await setSetting(db,"seo_articles_seeded","1");
 }
 async function ensureGameSubmissions(db:D1Database){
