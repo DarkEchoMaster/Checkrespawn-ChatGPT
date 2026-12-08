@@ -180,7 +180,7 @@ export function applyDocumentSeo({ article, section = 'Home', selectedTag }: Pag
         name: SITE_NAME,
       },
       articleSection: article.category,
-      keywords: (article.tags || []).join(', '),
+      keywords: Array.from(new Set([...(article.seoKeywords || []), ...(article.tags || [])])).join(', '),
       mainEntityOfPage: {
         '@type': 'WebPage',
         '@id': canonicalUrl,
