@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArticleArtwork } from './ArticleArtwork.js';
 import { Article } from '../types.js';
-import { Send, Flame, CheckCircle } from 'lucide-react';
+import { Flame, MessageCircle } from 'lucide-react';
 import { getArticleImageAlt } from '../utils/seo.js';
 
 interface RightRailProps {
@@ -15,19 +15,6 @@ export const RightRail: React.FC<RightRailProps> = ({
   onSelectArticle,
   onOpenSubscribe,
 }) => {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !email.includes('@')) return;
-    setSubscribed(true);
-    setTimeout(() => {
-      setSubscribed(false);
-      setEmail('');
-    }, 4000);
-  };
-
   return (
     <aside className="w-full space-y-8">
 
@@ -87,41 +74,26 @@ export const RightRail: React.FC<RightRailProps> = ({
         </div>
       </div>
 
-      {/* NEWSLETTER SIGNUP BOX */}
+      {/* DISCORD COMMUNITY INVITE */}
       <div className="rounded-xl p-5 bg-gradient-to-br from-white to-slate-50 dark:from-[#0F1624] dark:to-[#090D16] border border-slate-200 dark:border-[#1E2B3E] relative overflow-hidden shadow-sm dark:shadow-none">
         <div className="absolute top-0 right-0 w-32 h-32 bg-sky-400/10 dark:bg-[#00E5FF]/5 rounded-full blur-2xl pointer-events-none" />
 
         <h3 className="text-sm font-['Chakra_Petch'] font-black uppercase text-slate-900 dark:text-white tracking-wider mb-1">
-          CHECK RESPAWN DISPATCH
+          JOIN THE CHECK RESPAWN COMMUNITY
         </h3>
         <p className="text-xs text-slate-600 dark:text-[#8A9BAD] mb-3 leading-relaxed">
-          Zero corporate slop. Curated weekly reviews, hardware benchmarks, and verified indie discoveries.
+          Talk games, share discoveries, meet other players, and connect with the Check Respawn community on Discord.
         </p>
 
-        {subscribed ? (
-          <div className="flex items-center gap-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-[#00FF9D]/10 dark:border-[#00FF9D]/30 dark:text-[#00FF9D] text-xs">
-            <CheckCircle className="w-4 h-4 flex-shrink-0" />
-            <span>Welcome to the team. Confirmation dispatched!</span>
-          </div>
-        ) : (
-          <form onSubmit={handleSubscribe} className="space-y-2">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your email address..."
-              required
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#070A10] border border-slate-200 dark:border-[#222E42] text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#58687D] focus:outline-none focus:border-emerald-600 dark:focus:border-[#00FF9D]"
-            />
-            <button
-              type="submit"
-              className="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white dark:bg-[#00E5FF] dark:hover:bg-[#2CE8FF] dark:text-[#06090F] font-['Chakra_Petch'] font-black text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-sm dark:shadow-[0_0_12px_rgba(0,229,255,0.3)]"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>JOIN 85,000+ GAMERS</span>
-            </button>
-          </form>
-        )}
+        <a
+          href="https://discord.gg/GTHVEA4nkG"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white dark:bg-[#00E5FF] dark:hover:bg-[#2CE8FF] dark:text-[#06090F] font-['Chakra_Petch'] font-black text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm"
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span>JOIN OUR DISCORD</span>
+        </a>
       </div>
     </aside>
   );
