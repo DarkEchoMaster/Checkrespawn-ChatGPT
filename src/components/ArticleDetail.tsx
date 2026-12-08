@@ -295,7 +295,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
   // Render Markdown line-by-line so a heading followed by a single newline never absorbs the paragraph below it.
   const renderBody = (text: string) => {
     if (!text) return null;
-    const lines = text.replace(/\\r\\n/g, '\\n').split('\\n');
+    const lines = text.replace(/\r\n/g, '\n').split('\n');
     const blocks: string[] = [];
     let paragraph: string[] = [];
     let list: string[] = [];
@@ -304,7 +304,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
       paragraph = [];
     };
     const flushList = () => {
-      if (list.length) blocks.push(list.join('\\n'));
+      if (list.length) blocks.push(list.join('\n'));
       list = [];
     };
 
@@ -315,11 +315,11 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
         flushList();
         continue;
       }
-      if (/^#{1,4}\\s+/.test(line) || /^>\\s?/.test(line) || /^---+$/.test(line)) {
+      if (/^#{1,4}\s+/.test(line) || /^>\s?/.test(line) || /^---+$/.test(line)) {
         flushParagraph();
         flushList();
         blocks.push(line);
-      } else if (/^(?:[-*]\\s+|\\d+\\.\\s+)/.test(line)) {
+      } else if (/^(?:[-*]\s+|\d+\.\s+)/.test(line)) {
         flushParagraph();
         list.push(line);
       } else {
@@ -333,25 +333,25 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
     return blocks.map((block, idx) => {
       const trimmed = block.trim();
       if (!trimmed) return null;
-      if (/^####\\s+/.test(trimmed)) {
-        return <h4 key={idx} className="text-lg sm:text-xl font-['Chakra_Petch'] font-bold uppercase text-slate-900 dark:text-white mt-6 mb-3 tracking-wide">{renderInlineMarkdown(trimmed.replace(/^####\\s+/, ''))}</h4>;
+      if (/^####\s+/.test(trimmed)) {
+        return <h4 key={idx} className="text-lg sm:text-xl font-['Chakra_Petch'] font-bold uppercase text-slate-900 dark:text-white mt-6 mb-3 tracking-wide">{renderInlineMarkdown(trimmed.replace(/^####\s+/, ''))}</h4>;
       }
-      if (/^###\\s+/.test(trimmed)) {
-        return <h3 key={idx} className="text-xl sm:text-2xl font-['Chakra_Petch'] font-black uppercase text-slate-900 dark:text-white mt-8 mb-4 tracking-wide">{renderInlineMarkdown(trimmed.replace(/^###\\s+/, ''))}</h3>;
+      if (/^###\s+/.test(trimmed)) {
+        return <h3 key={idx} className="text-xl sm:text-2xl font-['Chakra_Petch'] font-black uppercase text-slate-900 dark:text-white mt-8 mb-4 tracking-wide">{renderInlineMarkdown(trimmed.replace(/^###\s+/, ''))}</h3>;
       }
-      if (/^##\\s+/.test(trimmed)) {
-        return <h2 key={idx} className="text-2xl sm:text-3xl font-['Chakra_Petch'] font-black uppercase text-slate-900 dark:text-white mt-10 mb-4 pb-2 border-b border-slate-200 dark:border-[#1C2638] tracking-wide">{renderInlineMarkdown(trimmed.replace(/^##\\s+/, ''))}</h2>;
+      if (/^##\s+/.test(trimmed)) {
+        return <h2 key={idx} className="text-2xl sm:text-3xl font-['Chakra_Petch'] font-black uppercase text-slate-900 dark:text-white mt-10 mb-4 pb-2 border-b border-slate-200 dark:border-[#1C2638] tracking-wide">{renderInlineMarkdown(trimmed.replace(/^##\s+/, ''))}</h2>;
       }
-      if (/^>\\s?/.test(trimmed)) {
-        return <blockquote key={idx} className="my-6 pl-4 pr-4 border-l-4 border-emerald-600 dark:border-[#00FF9D] py-3 bg-emerald-50/70 dark:bg-[#0E1522] rounded-r-xl text-sm italic text-slate-700 dark:text-[#A5B7CD]">{renderInlineMarkdown(trimmed.replace(/^>\\s?/, ''))}</blockquote>;
+      if (/^>\s?/.test(trimmed)) {
+        return <blockquote key={idx} className="my-6 pl-4 pr-4 border-l-4 border-emerald-600 dark:border-[#00FF9D] py-3 bg-emerald-50/70 dark:bg-[#0E1522] rounded-r-xl text-sm italic text-slate-700 dark:text-[#A5B7CD]">{renderInlineMarkdown(trimmed.replace(/^>\s?/, ''))}</blockquote>;
       }
       if (/^---+$/.test(trimmed)) return <hr key={idx} className="my-8 border-slate-200 dark:border-[#1C2638]" />;
-      const items = trimmed.split('\\n').filter(Boolean);
-      if (items.every((line) => /^[-*]\\s+/.test(line))) {
-        return <ul key={idx} className="my-4 space-y-2.5 list-none">{items.map((item, itemIdx) => <li key={itemIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-700 dark:text-[#B0C0D4] leading-relaxed"><span className="w-1.5 h-1.5 rounded-full bg-sky-600 dark:bg-[#00E5FF] mt-2.5 flex-shrink-0" /><span>{renderInlineMarkdown(item.replace(/^[-*]\\s+/, ''))}</span></li>)}</ul>;
+      const items = trimmed.split('\n').filter(Boolean);
+      if (items.every((line) => /^[-*]\s+/.test(line))) {
+        return <ul key={idx} className="my-4 space-y-2.5 list-none">{items.map((item, itemIdx) => <li key={itemIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-700 dark:text-[#B0C0D4] leading-relaxed"><span className="w-1.5 h-1.5 rounded-full bg-sky-600 dark:bg-[#00E5FF] mt-2.5 flex-shrink-0" /><span>{renderInlineMarkdown(item.replace(/^[-*]\s+/, ''))}</span></li>)}</ul>;
       }
-      if (items.every((line) => /^\\d+\\.\\s+/.test(line))) {
-        return <ol key={idx} className="my-4 space-y-2.5 list-none">{items.map((item, itemIdx) => { const match = /^(\\d+)\\.\\s+(.*)$/.exec(item); return <li key={itemIdx} className="flex items-start gap-3 text-sm sm:text-base text-slate-700 dark:text-[#B0C0D4] leading-relaxed"><span className="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded bg-emerald-50 dark:bg-[#00FF9D]/10 border border-emerald-200 dark:border-[#00FF9D]/30 text-emerald-700 dark:text-[#00FF9D] font-['Chakra_Petch'] font-bold text-xs mt-0.5 flex-shrink-0">{match?.[1] || itemIdx + 1}</span><span>{renderInlineMarkdown(match?.[2] || item)}</span></li>; })}</ol>;
+      if (items.every((line) => /^\d+\.\s+/.test(line))) {
+        return <ol key={idx} className="my-4 space-y-2.5 list-none">{items.map((item, itemIdx) => { const match = /^(\d+)\.\s+(.*)$/.exec(item); return <li key={itemIdx} className="flex items-start gap-3 text-sm sm:text-base text-slate-700 dark:text-[#B0C0D4] leading-relaxed"><span className="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded bg-emerald-50 dark:bg-[#00FF9D]/10 border border-emerald-200 dark:border-[#00FF9D]/30 text-emerald-700 dark:text-[#00FF9D] font-['Chakra_Petch'] font-bold text-xs mt-0.5 flex-shrink-0">{match?.[1] || itemIdx + 1}</span><span>{renderInlineMarkdown(match?.[2] || item)}</span></li>; })}</ol>;
       }
       return <p key={idx} className="text-sm sm:text-base text-slate-700 dark:text-[#CBD5E1] leading-relaxed mb-5 font-normal">{renderInlineMarkdown(trimmed)}</p>;
     });
