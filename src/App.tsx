@@ -53,7 +53,12 @@ function parseRoutePath(): { onAdmin: boolean; section: string; articleSlug: str
     return { onAdmin: true, section: 'Home', articleSlug: null };
   }
   if (cleanPath.startsWith('/article/')) {
-    const slug = decodeURIComponent(cleanPath.slice('/article/'.length));
+    let slug = cleanPath.slice('/article/'.length);
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      // Preserve the raw segment so an invalid URL fails gracefully.
+    }
     return { onAdmin: false, section: 'Home', articleSlug: slug || null };
   }
   const matchedSection = PATH_TO_SECTION[cleanPath.toLowerCase()] || 'Home';
