@@ -74,6 +74,7 @@ export interface Article {
   summary: string;
   metaTitle?: string;
   metaDescription?: string;
+  seoKeywords?: string[];
   category: ArticleCategory;
   coverImage: string;
   coverImageAlt?: string;
