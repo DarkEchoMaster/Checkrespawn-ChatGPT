@@ -98,13 +98,15 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="hidden 2xl:inline text-xs font-['Chakra_Petch'] text-slate-500 dark:text-[#637287]">SEARCH...</span>
           </button>
 
-          {/* Subscribe Button */}
-          <button
-            onClick={onOpenSubscribe}
+          {/* Discord Community Button */}
+          <a
+            href="https://discord.gg/GTHVEA4nkG"
+            target="_blank"
+            rel="noopener noreferrer"
             className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white dark:from-[#00E5FF] dark:to-[#00FF9D] dark:hover:from-[#33EAFF] dark:hover:to-[#2BFFA8] dark:text-[#060A10] font-['Chakra_Petch'] font-extrabold text-[11px] sm:text-xs tracking-wider rounded shadow-sm dark:shadow-[0_0_15px_rgba(0,229,255,0.3)] dark:hover:shadow-[0_0_20px_rgba(0,255,157,0.5)] transition-all uppercase whitespace-nowrap shrink-0"
           >
-            SUBSCRIBE
-          </button>
+            JOIN DISCORD
+          </a>
 
           {/* Mobile menu toggle */}
           <button
