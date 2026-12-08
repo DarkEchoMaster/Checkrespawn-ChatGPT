@@ -31,8 +31,13 @@ async function seed(db:D1Database){
  await addLog(db,"info","Initialized Check Respawn D1 datastore with bundled editorial seed content.");
 }
 async function seedSeoArticles(db:D1Database){
- // Idempotently add newly bundled articles and stamp their real first-publication time.
- for(const article of SEO_ARTICLES as Article[]){if(!await getArticle(db,article.id))await saveArticle(db,{...article,publishedAt:new Date().toISOString()});}
+ // Insert new guides and refresh curated hardware-guide content without resetting reader metrics.
+ const refreshable=new Set(["product-guide-1000-gaming-pc-2026","product-guide-best-gpu-2026","product-guide-best-1440p-monitor-2026"]);
+ for(const article of SEO_ARTICLES as Article[]){
+  const existing=await getArticle(db,article.id);
+  if(!existing) await saveArticle(db,{...article,publishedAt:new Date().toISOString()});
+  else if(refreshable.has(article.id)) await saveArticle(db,{...existing,...article,publishedAt:existing.publishedAt,views:existing.views,commentsCount:existing.commentsCount,createdAt:existing.createdAt});
+ }
  await setSetting(db,"seo_articles_seeded","1");
 }
 async function ensureGameSubmissions(db:D1Database){
