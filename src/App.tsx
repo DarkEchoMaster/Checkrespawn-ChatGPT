@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Article, Author } from './types.js';
 import { Header } from './components/Header.js';
 import { TrendingBar } from './components/TrendingBar.js';
@@ -55,7 +55,12 @@ function parseRoutePath(): { onAdmin: boolean; onSubmitGame: boolean; section: s
     return { onAdmin: true, onSubmitGame: false, section: 'Home', articleSlug: null };
   }
   if (cleanPath.startsWith('/article/')) {
-    const slug = decodeURIComponent(cleanPath.slice('/article/'.length));
+    let slug = cleanPath.slice('/article/'.length);
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      // Preserve the raw segment so an invalid URL fails gracefully.
+    }
     return { onAdmin: false, onSubmitGame: false, section: 'Home', articleSlug: slug || null };
   }
   if (cleanPath.toLowerCase() === '/submit-game') {
@@ -78,6 +83,7 @@ export function App() {
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [pendingArticleSlug, setPendingArticleSlug] = useState<string | null>(initialRoute.articleSlug);
   const [selectedTag, setSelectedTag] = useState<string | undefined>(undefined);
+  const articleSelectionRequest = useRef(0);
 
   const [articles, setArticles] = useState<Article[]>([]);
   const [authors, setAuthors] = useState<Author[]>([]);
@@ -198,6 +204,7 @@ export function App() {
   };
 
   const handleSelectArticle = (article: Article) => {
+    const selectionId = ++articleSelectionRequest.current;
     const nextUrl = `/article/${encodeURIComponent(article.slug || article.id)}`;
     if (window.location.pathname !== nextUrl) {
       window.history.pushState({}, '', nextUrl);
@@ -206,10 +213,25 @@ export function App() {
     setOnSubmitGameRoute(false);
     setPendingArticleSlug(null);
     setSelectedArticle(article);
-    fetch(`/api/articles/${encodeURIComponent(article.slug || article.id)}`)
+    // Track the view in the background without letting an older response
+    // replace a newer article if the reader taps stories quickly.
+    fetch(`/api/articles/${encodeURIComponent(article.slug || article.id)}`, {
+      headers: { Accept: 'application/json' },
+      keepalive: true,
+    })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (data?.article) { setSelectedArticle(data.article); setArticles((current) => current.map((item) => item.id === data.article.id ? data.article : item)); } })
-      .catch((error) => console.error('Unable to record article view:', error));
+      .then((data) => {
+        if (
+          selectionId !== articleSelectionRequest.current ||
+          window.location.pathname !== nextUrl ||
+          !data?.article
+        ) return;
+        setSelectedArticle(data.article);
+        setArticles((current) =>
+          current.map((item) => item.id === data.article.id ? data.article : item)
+        );
+      })
+      .catch((error) => console.warn('Article view tracking failed:', error));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
