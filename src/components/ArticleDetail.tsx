@@ -333,6 +333,26 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
     return blocks.map((block, idx) => {
       const trimmed = block.trim();
       if (!trimmed) return null;
+      const productCard = /^\\[\\[product-card\\|(.+?)\\]\\]$/.exec(trimmed);
+      if (productCard) {
+        const [name, description, imageUrl, specs, amazonUrl, imageAlt] = productCard[1].split('|');
+        return (
+          <section key={idx} className="my-6 grid grid-cols-1 sm:grid-cols-[190px_1fr] overflow-hidden rounded-xl border border-slate-200 dark:border-[#263449] bg-white dark:bg-[#0B111C] shadow-sm">
+            <div className="flex items-center justify-center bg-slate-50 dark:bg-[#101827] p-4 min-h-[160px]">
+              <img src={imageUrl} alt={imageAlt || name} loading="lazy" className="max-h-40 w-full object-contain" />
+            </div>
+            <div className="flex flex-col justify-center gap-2 p-4 sm:p-5">
+              <p className="text-[10px] font-['Chakra_Petch'] font-bold uppercase tracking-widest text-emerald-700 dark:text-[#00FF9D]">PRODUCT TO COMPARE</p>
+              <h3 className="text-lg font-['Chakra_Petch'] font-bold text-slate-900 dark:text-white">{name}</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-[#B0C0D4]">{description}</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-[#8193A9]">{specs}</p>
+              <div className="pt-1">
+                <a href={amazonUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-['Chakra_Petch'] font-bold uppercase tracking-wide text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">View on Amazon <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </section>
+        );
+      }
       if (/^####\s+/.test(trimmed)) {
         return <h4 key={idx} className="text-lg sm:text-xl font-['Chakra_Petch'] font-bold uppercase text-slate-900 dark:text-white mt-6 mb-3 tracking-wide">{renderInlineMarkdown(trimmed.replace(/^####\s+/, ''))}</h4>;
       }
