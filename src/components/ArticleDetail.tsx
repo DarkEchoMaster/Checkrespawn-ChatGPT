@@ -333,7 +333,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
     return blocks.map((block, idx) => {
       const trimmed = block.trim();
       if (!trimmed) return null;
-      const productCard = /^\\[\\[product-card\\|(.+?)\\]\\]$/.exec(trimmed);
+      const productCard = /^\[\[product-card\|(.+?)\]\]$/.exec(trimmed);
       if (productCard) {
         const [name, description, imageUrl, specs, amazonUrl, imageAlt] = productCard[1].split('|');
         return (
