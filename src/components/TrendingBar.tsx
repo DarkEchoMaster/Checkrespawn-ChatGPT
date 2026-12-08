@@ -21,6 +21,10 @@ const trendingTopics = [
   'Gaming Hardware',
   'Industry',
   'Guides',
+  'Cross-Play',
+  'Mods & Community',
+  'Game Preservation',
+  'Game Development',
 ];
 
 export const TrendingBar: React.FC<TrendingBarProps> = ({ onTagClick, selectedTag }) => {
