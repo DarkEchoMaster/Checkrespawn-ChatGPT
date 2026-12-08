@@ -590,6 +590,21 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
         </div>
       )}
 
+      {article.seoKeywords && article.seoKeywords.length > 0 && (
+        <section className="pt-5 border-t border-slate-200 dark:border-[#162232] space-y-2">
+          <span className="text-[11px] font-['Chakra_Petch'] font-bold text-slate-500 dark:text-[#64768B] uppercase tracking-wider block">
+            SEARCH KEYWORD TARGETS
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {article.seoKeywords.map((keyword, index) => (
+              <span key={keyword} className="px-3 py-1 rounded-lg border border-slate-200 dark:border-[#1B283B] bg-slate-50 dark:bg-[#0F1622] text-xs text-slate-700 dark:text-[#9BB0C8]">
+                {index === 0 ? 'Primary: ' : ''}{keyword}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Sources & Citations Section */}
       {article.sources && article.sources.length > 0 && (
         <div className="p-5 rounded-2xl bg-white dark:bg-[#090D16] border border-slate-200 dark:border-[#162234] space-y-3 shadow-sm dark:shadow-none">
